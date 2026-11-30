@@ -203,3 +203,35 @@
     cursor: not-allowed;
   }
 }
+
+@media (max-width: #{t.$mobile-breakpoint - 1px}) {
+  .card-link {
+    padding: 10px 10px 12px;
+  }
+
+  .photo {
+    margin-bottom: 8px;
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+    margin-bottom: 4px;
+  }
+
+  .badge-slot {
+    margin-bottom: 3px;
+  }
+
+  .stock-status {
+    margin-bottom: 4px;
+  }
+
+  .price-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .add-btn {
+    min-height: t.$btn-min-height-mobile;
+  }
+}

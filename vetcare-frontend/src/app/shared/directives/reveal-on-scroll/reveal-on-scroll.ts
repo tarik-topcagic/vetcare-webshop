@@ -1,5 +1,33 @@
 import { Directive, ElementRef, HostListener, Input, OnChanges, OnDestroy, Renderer2, inject } from '@angular/core';
 
+interface SharedObserverEntry {
+  observer: IntersectionObserver;
+  callbacks: Map<Element, () => void>;
+}
+
+const sharedObservers = new Map<string, SharedObserverEntry>();
+
+function getSharedObserver(threshold: number, rootMargin: string): SharedObserverEntry {
+  const key = `${threshold}|${rootMargin}`;
+  let entry = sharedObservers.get(key);
+  if (!entry) {
+    const callbacks = new Map<Element, () => void>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const observerEntry of entries) {
+          if (observerEntry.isIntersecting) {
+            callbacks.get(observerEntry.target)?.();
+          }
+        }
+      },
+      { threshold, rootMargin }
+    );
+    entry = { observer, callbacks };
+    sharedObservers.set(key, entry);
+  }
+  return entry;
+}
+
 @Directive({
   selector: '[appRevealOnScroll]',
   standalone: true,
@@ -12,7 +40,7 @@ export class RevealOnScrollDirective implements OnChanges, OnDestroy {
   private readonly el = inject(ElementRef<HTMLElement>).nativeElement;
   private readonly renderer = inject(Renderer2);
 
-  private observer: IntersectionObserver | null = null;
+  private observed = false;
   private revealed = false;
 
   @HostListener('focusin')
@@ -33,7 +61,7 @@ export class RevealOnScrollDirective implements OnChanges, OnDestroy {
   }
 
   private activate(): void {
-    if (this.revealed || this.observer) {
+    if (this.revealed || this.observed) {
       return;
     }
     this.renderer.addClass(this.el, 'reveal');
@@ -44,15 +72,10 @@ export class RevealOnScrollDirective implements OnChanges, OnDestroy {
     }
 
     try {
-      this.observer = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) {
-            this.reveal();
-          }
-        },
-        { threshold: this.threshold, rootMargin: this.rootMargin }
-      );
-      this.observer.observe(this.el);
+      const { observer, callbacks } = getSharedObserver(this.threshold, this.rootMargin);
+      callbacks.set(this.el, () => this.reveal());
+      observer.observe(this.el);
+      this.observed = true;
     } catch {
       this.reveal();
     }
@@ -75,7 +98,12 @@ export class RevealOnScrollDirective implements OnChanges, OnDestroy {
   }
 
   private disconnect(): void {
-    this.observer?.disconnect();
-    this.observer = null;
+    if (!this.observed) {
+      return;
+    }
+    const { observer, callbacks } = getSharedObserver(this.threshold, this.rootMargin);
+    observer.unobserve(this.el);
+    callbacks.delete(this.el);
+    this.observed = false;
   }
 }

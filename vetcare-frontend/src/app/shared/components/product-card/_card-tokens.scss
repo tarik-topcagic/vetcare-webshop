@@ -21,3 +21,31 @@ $stock-min-height: 16px;
 
 $price-min-height: 34px;
 $btn-min-height: 40px;
+$btn-min-height-mobile: 44px;
+
+$grid-gap-mobile: 12px;
+$grid-gap-tablet: 16px;
+
+@mixin product-grid($five-col-breakpoint: null) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $grid-gap-mobile;
+
+  > li {
+    min-width: 0;
+  }
+
+  @media (min-width: $mobile-breakpoint) {
+    gap: $grid-gap-tablet;
+  }
+
+  @media (min-width: $wide-breakpoint) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @if $five-col-breakpoint {
+    @media (min-width: $five-col-breakpoint) {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+}
