@@ -1,0 +1,175 @@
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p class="subtitle">Pregled kataloga</p>
+</div>
+
+@if (state() === 'error') {
+  <div class="error-state">
+    <p>Nije moguće učitati podatke za nadzornu ploču.</p>
+    <button type="button" class="retry-btn" (click)="load()">Pokušaj ponovo</button>
+  </div>
+} @else {
+  <div class="stat-row">
+    @if (state() === 'loading') {
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="stat-card skeleton"></div>
+      }
+    } @else if (dashboard(); as d) {
+      <div class="stat-card tint-green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
+          <path d="M3 8v8l9 5 9-5V8"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ d.counts.activeProducts }}</span>
+          <span class="stat-label">Aktivnih proizvoda</span>
+        </div>
+      </div>
+
+      <div class="stat-card tint-green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L3 3v6.59a2 2 0 0 0 .59 1.41l9.59 9.59a2 2 0 0 0 2.82 0l4.59-4.59a2 2 0 0 0 0-2.82z"/>
+          <circle cx="7.5" cy="7.5" r="1.5"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ d.counts.onSale }}</span>
+          <span class="stat-label">Na akciji</span>
+        </div>
+      </div>
+
+      <div class="stat-card tint-red">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M4.93 4.93l14.14 14.14"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ d.counts.unavailable }}</span>
+          <span class="stat-label">Nedostupnih</span>
+        </div>
+      </div>
+
+      <div class="stat-card tint-green">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.5 9a2.5 2.5 0 0 1 4.9.75c0 1.5-2 1.75-2.4 3"/>
+          <line x1="12" y1="17" x2="12" y2="17"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ d.counts.priceOnRequest }}</span>
+          <span class="stat-label">Na upit</span>
+        </div>
+      </div>
+
+      <div class="stat-card tint-amber">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ d.counts.needsAttention }}</span>
+          <span class="stat-label">Traže pažnju</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="cards-row">
+    <section class="panel-card attention-card" aria-labelledby="attention-heading">
+      <div class="panel-head">
+        <h2 id="attention-heading">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Proizvodi koji traže pažnju
+        </h2>
+        <a routerLink="/admin/proizvodi">Pogledaj sve →</a>
+      </div>
+
+      @if (state() === 'loading') {
+        <div class="table-skeleton">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="row-skeleton"></div>
+          }
+        </div>
+      } @else if (dashboard(); as d) {
+        @if (d.attention.length === 0) {
+          <div class="empty-state">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <p>Sve je u redu, nema proizvoda koji traže pažnju.</p>
+          </div>
+        } @else {
+          <table class="attention-table">
+            <thead>
+              <tr>
+                <th scope="col">Proizvod</th>
+                <th scope="col">Problem</th>
+                <th scope="col">Akcija</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of d.attention; track item.id) {
+                <tr>
+                  <td class="col-product" data-label="Proizvod">{{ item.name }}</td>
+                  <td class="col-problem" data-label="Problem">
+                    @for (problem of item.problems; track problem) {
+                      <span class="pill" [class]="problemPillClass(problem)">{{ problem }}</span>
+                    }
+                  </td>
+                  <td class="col-action" data-label="Akcija">
+                    <a class="edit-btn" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">Uredi</a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    </section>
+  </div>
+
+  <section class="panel-card recent-card" aria-labelledby="recent-heading">
+    <div class="panel-head">
+      <h2 id="recent-heading">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
+          <path d="M3 8v8l9 5 9-5V8"/>
+        </svg>
+        Nedavno izmijenjeni proizvodi
+      </h2>
+    </div>
+
+    @if (state() === 'loading') {
+      <div class="recent-grid">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="recent-card-skeleton"></div>
+        }
+      </div>
+    } @else if (dashboard(); as d) {
+      <div class="recent-grid">
+        @for (item of d.recent; track item.id) {
+          <a class="recent-item" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">
+            <div class="recent-photo">
+              @if (item.mainImageUrl) {
+                <img [src]="item.mainImageUrl" width="72" height="72" [alt]="item.name" loading="lazy">
+              }
+            </div>
+            <span class="recent-name">{{ item.name }}</span>
+            <span class="recent-price">
+              {{ item.priceOnRequest ? 'Na upit' : (item.price != null ? formatPrice(item.price) : '—') }}
+            </span>
+            <span class="recent-stock">
+              <span class="dot" [class]="stockDotClass(item.stockStatus)"></span>
+              {{ item.stockStatus }}
+            </span>
+          </a>
+        }
+      </div>
+    }
+  </section>
+}

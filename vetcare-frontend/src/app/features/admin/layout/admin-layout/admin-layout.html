@@ -1,0 +1,111 @@
+<div class="admin-shell">
+  <div
+    class="sidebar-overlay"
+    id="admin-sidebar"
+    #sidebarRoot
+    [class.open]="drawerOpen()"
+    [attr.aria-hidden]="isDesktop() || drawerOpen() ? null : true"
+    [attr.inert]="isDesktop() || drawerOpen() ? null : ''"
+    (keydown)="onKeydownTrap($event)"
+  >
+    <div class="scrim" (click)="closeDrawer()"></div>
+
+    <nav class="sidebar" aria-label="Admin navigacija">
+      <div class="brand-block">
+        <picture>
+          <source srcset="brand/logo.webp" type="image/webp">
+          <img src="brand/logo.png" width="36" height="36" alt="VetCare logo">
+        </picture>
+        <span class="brand-text"><b>VetCare</b><span>Admin Panel</span></span>
+        <button #closeBtn type="button" class="close-btn" aria-label="Zatvori meni" (click)="closeDrawer()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="menu">
+        <a
+          routerLink="/admin"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeDrawer()"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 10.5 12 4l9 6.5"/>
+            <path d="M5 9.5V20h14V9.5"/>
+          </svg>
+          Dashboard
+        </a>
+
+        <button
+          type="button"
+          class="menu-group-toggle"
+          [class.active]="productsExpanded()"
+          [attr.aria-expanded]="productsExpanded()"
+          aria-controls="admin-products-submenu"
+          (click)="toggleProducts()"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
+            <path d="M3 8v8l9 5 9-5V8"/>
+          </svg>
+          <span>Proizvodi</span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+        <div id="admin-products-submenu" class="submenu" [class.open]="productsExpanded()">
+          <a
+            routerLink="/admin/proizvodi"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeDrawer()"
+          >Svi proizvodi</a>
+          <a routerLink="/admin/proizvodi/novi" routerLinkActive="active" (click)="closeDrawer()">Dodaj proizvod</a>
+        </div>
+      </div>
+
+      <button type="button" class="logout-btn" (click)="onLogout()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <path d="M16 17l5-5-5-5"/>
+          <path d="M21 12H9"/>
+        </svg>
+        Odjava
+      </button>
+    </nav>
+  </div>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button
+        #burgerBtn
+        type="button"
+        class="burger"
+        aria-label="Otvori meni"
+        aria-controls="admin-sidebar"
+        aria-haspopup="true"
+        [attr.aria-expanded]="drawerOpen()"
+        (click)="toggleDrawer()"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </button>
+
+      <form class="search-form" (submit)="onSearchSubmit($event, searchInput)">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M21 21l-4.3-4.3"/>
+        </svg>
+        <label class="visually-hidden" for="admin-search">Pretraži proizvode</label>
+        <input id="admin-search" #searchInput type="search" placeholder="Pretraži proizvode…" autocomplete="off">
+      </form>
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

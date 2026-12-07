@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using CsvHelper;
 using CsvHelper.Configuration.Attributes;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using SixLabors.ImageSharp.Formats.Webp;
 using SixLabors.ImageSharp.Processing;
 using VetCare.Api.Data;
 using VetCare.Api.Models;
+using VetCare.Api.Services;
 
 // One-time (idempotent - safe to re-run) import of the cleaned OLX product
 // export into the database. Deliberately a separate console app, not a
@@ -15,6 +17,11 @@ using VetCare.Api.Models;
 // needs its own dependencies (CsvHelper, ImageSharp) that the running API
 // has no reason to carry, and keeping it a distinct project makes "this is
 // a one-off data migration tool, not part of the app" obvious.
+
+if (args.Length > 0 && string.Equals(args[0], "hash-password", StringComparison.OrdinalIgnoreCase))
+{
+    return RunHashPassword();
+}
 
 var repoRoot = FindRepoRoot();
 var csvPath = Path.Combine(repoRoot, "raw_podaci", "olx_products_clean.csv");
@@ -204,6 +211,65 @@ static string MakeUniqueSlug(string baseSlug, HashSet<string> taken)
     }
 
     return $"{baseSlug}-{n}";
+}
+
+static int RunHashPassword()
+{
+    Console.Write("Unesite novu administratorsku lozinku: ");
+    var first = ReadHiddenLine();
+    Console.Write("Ponovite lozinku: ");
+    var second = ReadHiddenLine();
+
+    if (first != second)
+    {
+        Console.Error.WriteLine("Lozinke se ne podudaraju.");
+        return 1;
+    }
+
+    if (string.IsNullOrWhiteSpace(first))
+    {
+        Console.Error.WriteLine("Lozinka ne smije biti prazna.");
+        return 1;
+    }
+
+    Console.WriteLine(AdminPasswordHasher.Hash(first));
+    return 0;
+}
+
+static string ReadHiddenLine()
+{
+    if (Console.IsInputRedirected)
+    {
+        return Console.ReadLine() ?? string.Empty;
+    }
+
+    var sb = new StringBuilder();
+    while (true)
+    {
+        var key = Console.ReadKey(intercept: true);
+        if (key.Key == ConsoleKey.Enter)
+        {
+            Console.WriteLine();
+            break;
+        }
+
+        if (key.Key == ConsoleKey.Backspace)
+        {
+            if (sb.Length > 0)
+            {
+                sb.Length--;
+            }
+
+            continue;
+        }
+
+        if (!char.IsControl(key.KeyChar))
+        {
+            sb.Append(key.KeyChar);
+        }
+    }
+
+    return sb.ToString();
 }
 
 static string FindRepoRoot()
