@@ -83,15 +83,16 @@
   color: var(--cream-100);
   text-align: left;
 
-  &:hover {
+  &:hover:not(.active),
+  &:focus-visible:not(.active) {
     background: rgba(250, 247, 239, 0.08);
   }
 }
 
-.menu a.active,
-.menu-group-toggle.active {
+.menu a.active {
   background: var(--gold-500);
   color: var(--forest-950);
+  font-weight: 700;
 }
 
 .menu-group-toggle {
@@ -127,13 +128,8 @@
     border-radius: var(--radius-control);
     padding: 0 10px;
 
-    &:hover {
+    &:hover:not(.active) {
       background: rgba(250, 247, 239, 0.08);
-    }
-
-    &.active {
-      color: var(--gold-300);
-      font-weight: 700;
     }
   }
 }
@@ -197,6 +193,26 @@
   .scrim {
     display: none;
   }
+
+  .sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 10;
+  }
+
+  .sidebar {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .menu {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .main-col {
@@ -204,6 +220,12 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 920px) {
+  .main-col {
+    margin-left: 240px;
+  }
 }
 
 .topbar {

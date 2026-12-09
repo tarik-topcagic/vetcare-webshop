@@ -65,6 +65,17 @@ h1 {
   padding: 14px 16px;
   border-radius: var(--radius-control);
   border: 1px solid var(--line);
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: var(--gold-500);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card {
+    transition: none;
+  }
 }
 
 .stat-card.skeleton {

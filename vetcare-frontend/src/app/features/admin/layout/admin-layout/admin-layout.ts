@@ -1,8 +1,34 @@
 import { Component, ElementRef, HostListener, ViewChild, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AdminAuthService } from '../../core/admin-auth.service';
 
 const DESKTOP_BREAKPOINT = 920;
+
+type ProductsSubItem = 'list' | 'new' | null;
+
+function isProductsRoute(url: string): boolean {
+  return url.split('?')[0].startsWith('/admin/proizvodi');
+}
+
+function isProductsListRoute(url: string): boolean {
+  return url.split('?')[0] === '/admin/proizvodi';
+}
+
+function computeActiveProductsSubItem(url: string): ProductsSubItem {
+  const path = url.split('?')[0];
+  if (path === '/admin/proizvodi') {
+    return 'list';
+  }
+  if (path === '/admin/proizvodi/novi') {
+    return 'new';
+  }
+  if (path.startsWith('/admin/proizvodi/')) {
+    return 'list';
+  }
+  return null;
+}
 
 @Component({
   selector: 'app-admin-layout',
@@ -19,11 +45,28 @@ export class AdminLayoutComponent {
   private readonly router = inject(Router);
 
   protected readonly drawerOpen = signal(false);
-  protected readonly productsExpanded = signal(this.router.url.startsWith('/admin/proizvodi'));
+  protected readonly productsExpanded = signal(isProductsRoute(this.router.url));
+  protected readonly activeProductsSubItem = signal(computeActiveProductsSubItem(this.router.url));
   protected readonly isDesktop = signal(window.innerWidth >= DESKTOP_BREAKPOINT);
+  protected readonly onProductsListPage = signal(isProductsListRoute(this.router.url));
 
   private previousOverflow = '';
   private previousPaddingRight = '';
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((event) => {
+        this.activeProductsSubItem.set(computeActiveProductsSubItem(event.urlAfterRedirects));
+        this.onProductsListPage.set(isProductsListRoute(event.urlAfterRedirects));
+        if (isProductsRoute(event.urlAfterRedirects)) {
+          this.productsExpanded.set(true);
+        }
+      });
+  }
 
   @HostListener('document:keydown.escape')
   protected onEscape(): void {

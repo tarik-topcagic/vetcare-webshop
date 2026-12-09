@@ -1,0 +1,325 @@
+<div id="admin-products-top" class="page-head">
+  <h1>Svi proizvodi</h1>
+  <p class="subtitle">Upravljanje katalogom</p>
+</div>
+
+<div class="toolbar">
+  <div class="search-box">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M21 21l-4.3-4.3"/>
+    </svg>
+    <label class="visually-hidden" for="admin-products-search">Pretraži proizvode</label>
+    <input
+      id="admin-products-search"
+      type="search"
+      placeholder="Pretraži po nazivu, brendu…"
+      autocomplete="off"
+      [value]="searchInput()"
+      (input)="onSearchInput($any($event.target).value)"
+    >
+    @if (searchInput()) {
+      <button type="button" class="clear-btn" aria-label="Obriši pretragu" (click)="clearSearch()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    }
+  </div>
+
+  <div class="select-field">
+    <span class="select-label" id="categoryLabel">Kategorija:</span>
+    <app-admin-select
+      [options]="categoryOptions()"
+      [value]="currentCategory()"
+      labelledBy="categoryLabel"
+      (valueChange)="onCategoryChange($event)"
+    />
+  </div>
+
+  <div class="select-field">
+    <span class="select-label" id="sortLabel">Sortiraj:</span>
+    <app-admin-select
+      [options]="sortOptions"
+      [value]="currentSort()"
+      labelledBy="sortLabel"
+      (valueChange)="onSortChange($event)"
+    />
+  </div>
+</div>
+
+<div class="chips-shell">
+  <span class="chip-fade fade-left" [class.visible]="chipsCanScrollLeft()" aria-hidden="true"></span>
+  <div
+    #chipsScroll
+    class="status-chips"
+    role="group"
+    aria-label="Filter po statusu"
+    (scroll)="updateChipsFade()"
+    (wheel)="onChipsWheel($event)"
+    (pointerdown)="onChipsPointerDown($event)"
+  >
+    @for (chip of statusChips; track chip.value) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="currentStatus() === chip.value"
+        [attr.aria-pressed]="currentStatus() === chip.value"
+        (click)="onChipClick($event, chip.value)"
+      >
+        {{ chip.label }}
+        @if (statusCount(chip.value) !== null) {
+          <span class="chip-count">{{ statusCount(chip.value) }}</span>
+        }
+      </button>
+    }
+  </div>
+  <span class="chip-fade fade-right" [class.visible]="chipsCanScrollRight()" aria-hidden="true"></span>
+</div>
+
+@if (state() === 'error') {
+  <div class="error-state">
+    <p>Nije moguće učitati listu proizvoda.</p>
+    <button type="button" class="retry-btn" (click)="load()">Pokušaj ponovo</button>
+  </div>
+} @else if (state() === 'loading') {
+  <div class="table-wrap">
+    <table class="products-table">
+      <tbody>
+        @for (_ of skeletonRows; track $index) {
+          <tr class="skeleton-row"><td colspan="7"><div class="row-skeleton"></div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <ul class="products-cards">
+    @for (_ of skeletonRows; track $index) {
+      <li class="card-skeleton"></li>
+    }
+  </ul>
+} @else if (result(); as r) {
+  @if (r.items.length === 0) {
+    <div class="empty-state">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <p>Nema proizvoda koji odgovaraju filterima.</p>
+      @if (hasActiveFilters()) {
+        <button type="button" class="retry-btn" (click)="resetFilters()">Poništi filtere</button>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-thumb"></th>
+            <th scope="col">Naziv</th>
+            <th scope="col">Kategorije</th>
+            <th scope="col">Cijena</th>
+            <th scope="col">Zalihe</th>
+            <th scope="col">Aktivan</th>
+            <th scope="col">Izdvojeno</th>
+            <th scope="col" class="col-problems"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of r.items; track item.id) {
+            <tr>
+              <td class="col-thumb">
+                <a class="thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [attr.aria-label]="item.name">
+                  @if (item.thumbnailUrl) {
+                    <img [src]="item.thumbnailUrl" width="48" height="48" [alt]="item.name" loading="lazy">
+                  }
+                </a>
+              </td>
+              <td class="col-name">
+                <div class="name-cell">
+                  <a class="name-link" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">{{ item.name }}</a>
+                  @if (item.brand) {
+                    <span class="brand">{{ item.brand }}</span>
+                  }
+                </div>
+              </td>
+              <td class="col-categories">
+                @for (cat of item.categories; track cat) {
+                  <span class="cat-pill">{{ cat }}</span>
+                }
+              </td>
+              <td class="col-price">
+                @if (item.priceOnRequest) {
+                  <span class="price-request">Na upit</span>
+                } @else {
+                  <span class="price-current">{{ item.effectivePrice != null ? formatPrice(item.effectivePrice) : '—' }}</span>
+                  @if (item.saleActive && item.oldPrice != null) {
+                    <span class="price-old">{{ formatPrice(item.oldPrice) }}</span>
+                    <span class="sale-badge">Akcija</span>
+                  }
+                }
+              </td>
+              <td class="col-stock">
+                <app-admin-select
+                  class="stock-select"
+                  [options]="stockOptions"
+                  [value]="item.stockStatus"
+                  [disabled]="isPending(item.id)"
+                  [ariaLabel]="'Status zaliha za ' + item.name"
+                  (valueChange)="changeStock(item, $any($event))"
+                />
+              </td>
+              <td class="col-toggle">
+                <button
+                  type="button"
+                  role="switch"
+                  class="switch"
+                  [class.on]="item.isActive"
+                  [disabled]="isPending(item.id)"
+                  [attr.aria-checked]="item.isActive"
+                  [attr.aria-label]="'Aktivan: ' + item.name"
+                  (click)="toggleActive(item)"
+                >
+                  <span class="track"><span class="thumb-dot"></span></span>
+                </button>
+              </td>
+              <td class="col-toggle">
+                <button
+                  type="button"
+                  role="switch"
+                  class="switch"
+                  [class.on]="item.isFeatured"
+                  [disabled]="isPending(item.id)"
+                  [attr.aria-checked]="item.isFeatured"
+                  [attr.aria-label]="'Izdvojeno: ' + item.name"
+                  (click)="toggleFeatured(item)"
+                >
+                  <span class="track"><span class="thumb-dot"></span></span>
+                </button>
+              </td>
+              <td class="col-problems">
+                @if (item.problems.length > 0) {
+                  <span
+                    class="problem-badge"
+                    tabindex="0"
+                    [title]="item.problems.join(', ')"
+                    [attr.aria-label]="'Problemi: ' + item.problems.join(', ')"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                      <line x1="12" y1="9" x2="12" y2="13"/>
+                      <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    {{ item.problems.length }}
+                  </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="products-cards">
+      @for (item of r.items; track item.id) {
+        <li class="product-card">
+          <a class="card-thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [attr.aria-label]="item.name">
+            @if (item.thumbnailUrl) {
+              <img [src]="item.thumbnailUrl" width="64" height="64" [alt]="item.name" loading="lazy">
+            }
+          </a>
+
+          <div class="card-body">
+            <a class="card-name" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">{{ item.name }}</a>
+            @if (item.brand) {
+              <span class="brand">{{ item.brand }}</span>
+            }
+
+            <div class="card-price-row">
+              @if (item.priceOnRequest) {
+                <span class="price-request">Na upit</span>
+              } @else {
+                <span class="price-current">{{ item.effectivePrice != null ? formatPrice(item.effectivePrice) : '—' }}</span>
+                @if (item.saleActive && item.oldPrice != null) {
+                  <span class="price-old">{{ formatPrice(item.oldPrice) }}</span>
+                  <span class="sale-badge">Akcija</span>
+                }
+              }
+              @if (item.problems.length > 0) {
+                <span
+                  class="problem-badge"
+                  tabindex="0"
+                  [title]="item.problems.join(', ')"
+                  [attr.aria-label]="'Problemi: ' + item.problems.join(', ')"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                  {{ item.problems.length }}
+                </span>
+              }
+            </div>
+
+            <div class="card-controls">
+              <app-admin-select
+                class="stock-select"
+                [options]="stockOptions"
+                [value]="item.stockStatus"
+                [disabled]="isPending(item.id)"
+                [ariaLabel]="'Status zaliha za ' + item.name"
+                (valueChange)="changeStock(item, $any($event))"
+              />
+
+              <div class="card-toggles">
+                <span class="toggle-label">Aktivan</span>
+                <button
+                  type="button"
+                  role="switch"
+                  class="switch"
+                  [class.on]="item.isActive"
+                  [disabled]="isPending(item.id)"
+                  [attr.aria-checked]="item.isActive"
+                  [attr.aria-label]="'Aktivan: ' + item.name"
+                  (click)="toggleActive(item)"
+                >
+                  <span class="track"><span class="thumb-dot"></span></span>
+                </button>
+
+                <span class="toggle-label">Izdvojeno</span>
+                <button
+                  type="button"
+                  role="switch"
+                  class="switch"
+                  [class.on]="item.isFeatured"
+                  [disabled]="isPending(item.id)"
+                  [attr.aria-checked]="item.isFeatured"
+                  [attr.aria-label]="'Izdvojeno: ' + item.name"
+                  (click)="toggleFeatured(item)"
+                >
+                  <span class="track"><span class="thumb-dot"></span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Stranice">
+        <button type="button" class="pager-btn" (click)="goToPage(r.page - 1)" [disabled]="r.page <= 1">
+          ← Prethodna
+        </button>
+        <span class="page-summary">{{ rangeStart() }}–{{ rangeEnd() }} od {{ r.total }}</span>
+        <button type="button" class="pager-btn" (click)="goToPage(r.page + 1)" [disabled]="r.page >= totalPages()">
+          Sljedeća →
+        </button>
+      </nav>
+    }
+  }
+}
+
+@if (toast()) {
+  <div class="toast" role="alert">{{ toast() }}</div>
+}

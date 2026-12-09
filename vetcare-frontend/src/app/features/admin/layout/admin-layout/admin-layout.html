@@ -41,7 +41,6 @@
         <button
           type="button"
           class="menu-group-toggle"
-          [class.active]="productsExpanded()"
           [attr.aria-expanded]="productsExpanded()"
           aria-controls="admin-products-submenu"
           (click)="toggleProducts()"
@@ -58,11 +57,14 @@
         <div id="admin-products-submenu" class="submenu" [class.open]="productsExpanded()">
           <a
             routerLink="/admin/proizvodi"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [class.active]="activeProductsSubItem() === 'list'"
             (click)="closeDrawer()"
           >Svi proizvodi</a>
-          <a routerLink="/admin/proizvodi/novi" routerLinkActive="active" (click)="closeDrawer()">Dodaj proizvod</a>
+          <a
+            routerLink="/admin/proizvodi/novi"
+            [class.active]="activeProductsSubItem() === 'new'"
+            (click)="closeDrawer()"
+          >Dodaj proizvod</a>
         </div>
       </div>
 
@@ -94,14 +96,16 @@
         </svg>
       </button>
 
-      <form class="search-form" (submit)="onSearchSubmit($event, searchInput)">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="M21 21l-4.3-4.3"/>
-        </svg>
-        <label class="visually-hidden" for="admin-search">Pretraži proizvode</label>
-        <input id="admin-search" #searchInput type="search" placeholder="Pretraži proizvode…" autocomplete="off">
-      </form>
+      @if (!onProductsListPage()) {
+        <form class="search-form" (submit)="onSearchSubmit($event, searchInput)">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M21 21l-4.3-4.3"/>
+          </svg>
+          <label class="visually-hidden" for="admin-search">Pretraži proizvode</label>
+          <input id="admin-search" #searchInput type="search" placeholder="Pretraži proizvode…" autocomplete="off">
+        </form>
+      }
     </header>
 
     <main>

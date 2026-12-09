@@ -15,7 +15,7 @@
         <div class="stat-card skeleton"></div>
       }
     } @else if (dashboard(); as d) {
-      <div class="stat-card tint-green">
+      <a class="stat-card tint-green" routerLink="/admin/proizvodi" [queryParams]="{ status: 'active' }">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M21 8l-9-5-9 5 9 5 9-5z"/>
           <path d="M3 8v8l9 5 9-5V8"/>
@@ -24,9 +24,9 @@
           <span class="stat-number">{{ d.counts.activeProducts }}</span>
           <span class="stat-label">Aktivnih proizvoda</span>
         </div>
-      </div>
+      </a>
 
-      <div class="stat-card tint-green">
+      <a class="stat-card tint-green" routerLink="/admin/proizvodi" [queryParams]="{ status: 'onSale' }">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24L3 3v6.59a2 2 0 0 0 .59 1.41l9.59 9.59a2 2 0 0 0 2.82 0l4.59-4.59a2 2 0 0 0 0-2.82z"/>
           <circle cx="7.5" cy="7.5" r="1.5"/>
@@ -35,9 +35,9 @@
           <span class="stat-number">{{ d.counts.onSale }}</span>
           <span class="stat-label">Na akciji</span>
         </div>
-      </div>
+      </a>
 
-      <div class="stat-card tint-red">
+      <a class="stat-card tint-red" routerLink="/admin/proizvodi" [queryParams]="{ status: 'unavailable' }">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <path d="M4.93 4.93l14.14 14.14"/>
@@ -46,9 +46,9 @@
           <span class="stat-number">{{ d.counts.unavailable }}</span>
           <span class="stat-label">Nedostupnih</span>
         </div>
-      </div>
+      </a>
 
-      <div class="stat-card tint-green">
+      <a class="stat-card tint-green" routerLink="/admin/proizvodi" [queryParams]="{ status: 'priceOnRequest' }">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <path d="M9.5 9a2.5 2.5 0 0 1 4.9.75c0 1.5-2 1.75-2.4 3"/>
@@ -58,9 +58,9 @@
           <span class="stat-number">{{ d.counts.priceOnRequest }}</span>
           <span class="stat-label">Na upit</span>
         </div>
-      </div>
+      </a>
 
-      <div class="stat-card tint-amber">
+      <a class="stat-card tint-amber" routerLink="/admin/proizvodi" [queryParams]="{ status: 'attention' }">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
           <line x1="12" y1="9" x2="12" y2="13"/>
@@ -70,7 +70,7 @@
           <span class="stat-number">{{ d.counts.needsAttention }}</span>
           <span class="stat-label">Traže pažnju</span>
         </div>
-      </div>
+      </a>
     }
   </div>
 
@@ -85,7 +85,7 @@
           </svg>
           Proizvodi koji traže pažnju
         </h2>
-        <a routerLink="/admin/proizvodi">Pogledaj sve →</a>
+        <a routerLink="/admin/proizvodi" [queryParams]="{ status: 'attention' }">Pogledaj sve →</a>
       </div>
 
       @if (state() === 'loading') {

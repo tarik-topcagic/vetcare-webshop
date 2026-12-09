@@ -91,7 +91,7 @@ public static class AdminEndpoints
                 r.Id,
                 r.Name,
                 r.Slug,
-                Problems = BuildProblems(r.HasCategory, r.HasImage, r.Price, r.PriceOnRequest, r.Description),
+                Problems = AdminProductProblems.Build(r.HasCategory, r.HasImage, r.Price, r.PriceOnRequest, r.Description),
             })
             .Where(r => r.Problems.Count > 0)
             .OrderByDescending(r => r.Problems.Count)
@@ -134,15 +134,5 @@ public static class AdminEndpoints
             .ToList();
 
         return Results.Ok(new AdminDashboardDto(counts, attention, recent));
-    }
-
-    private static List<string> BuildProblems(bool hasCategory, bool hasImage, decimal? price, bool priceOnRequest, string description)
-    {
-        var problems = new List<string>();
-        if (!hasCategory) problems.Add("Bez kategorije");
-        if (!hasImage) problems.Add("Bez slike");
-        if (price is null && !priceOnRequest) problems.Add("Bez cijene");
-        if (description.Trim().Length < 50) problems.Add("Bez opisa");
-        return problems;
     }
 }

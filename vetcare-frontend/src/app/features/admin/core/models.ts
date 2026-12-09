@@ -30,3 +30,66 @@ export interface AdminDashboard {
   attention: AdminAttentionItem[];
   recent: AdminRecentProduct[];
 }
+
+export type AdminProductStatus =
+  | 'all'
+  | 'active'
+  | 'hidden'
+  | 'onSale'
+  | 'unavailable'
+  | 'limited'
+  | 'priceOnRequest'
+  | 'featured'
+  | 'noImage'
+  | 'noCategory'
+  | 'attention';
+
+export type AdminProductSort = 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest' | 'updated';
+
+export interface AdminProductListItem {
+  id: number;
+  name: string;
+  brand: string | null;
+  thumbnailUrl: string | null;
+  price: number | null;
+  effectivePrice: number | null;
+  oldPrice: number | null;
+  saleActive: boolean;
+  priceOnRequest: boolean;
+  stockStatus: StockStatus;
+  isActive: boolean;
+  isFeatured: boolean;
+  categories: string[];
+  problems: string[];
+}
+
+export interface AdminProductsResult {
+  items: AdminProductListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  statusCounts: Record<string, number>;
+}
+
+export interface AdminCategory {
+  id: number;
+  name: string;
+  slug: string;
+  productCount: number;
+}
+
+export interface AdminProductsQuery {
+  q?: string;
+  category?: string;
+  status?: AdminProductStatus;
+  sort?: AdminProductSort;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AdminQuickUpdate {
+  isActive?: boolean;
+  isFeatured?: boolean;
+  stockStatus?: StockStatus;
+}
