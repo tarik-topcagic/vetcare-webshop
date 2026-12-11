@@ -1,6 +1,13 @@
+@use '../../shared/styles/admin-buttons' as *;
+
 :host {
   display: block;
   min-height: 100vh;
+
+  ::ng-deep svg {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }
 
 .admin-shell {
@@ -248,9 +255,7 @@
   color: var(--forest-800);
   border-radius: var(--radius);
 
-  &:hover {
-    background: var(--cream-100);
-  }
+  @extend %admin-neutral-hover-bordered;
 }
 
 @media (min-width: 920px) {

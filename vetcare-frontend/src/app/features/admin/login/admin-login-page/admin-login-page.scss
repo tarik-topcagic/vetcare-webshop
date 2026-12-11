@@ -1,3 +1,5 @@
+@use '../../shared/styles/admin-buttons' as *;
+
 :host {
   display: block;
   min-height: 100vh;
@@ -76,9 +78,7 @@ h1 {
   color: var(--ink-soft);
   border-radius: var(--radius);
 
-  &:hover {
-    color: var(--forest-700);
-  }
+  @extend %admin-neutral-hover-bordered;
 }
 
 .error-area {

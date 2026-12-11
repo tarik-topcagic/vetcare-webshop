@@ -1,6 +1,11 @@
 <div id="admin-products-top" class="page-head">
-  <h1>Svi proizvodi</h1>
-  <p class="subtitle">Upravljanje katalogom</p>
+  <div class="page-head-text">
+    <h1>Svi proizvodi</h1>
+    <p class="subtitle">Upravljanje katalogom</p>
+  </div>
+  <a class="add-product-btn" routerLink="/admin/proizvodi/novi" [queryParams]="{ returnTo: currentListUrl() }">
+    + Dodaj proizvod
+  </a>
 </div>
 
 <div class="toolbar">
@@ -128,7 +133,7 @@
           @for (item of r.items; track item.id) {
             <tr>
               <td class="col-thumb">
-                <a class="thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [attr.aria-label]="item.name">
+                <a class="thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [queryParams]="{ returnTo: currentListUrl() }" [attr.aria-label]="item.name">
                   @if (item.thumbnailUrl) {
                     <img [src]="item.thumbnailUrl" width="48" height="48" [alt]="item.name" loading="lazy">
                   }
@@ -136,7 +141,7 @@
               </td>
               <td class="col-name">
                 <div class="name-cell">
-                  <a class="name-link" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">{{ item.name }}</a>
+                  <a class="name-link" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [queryParams]="{ returnTo: currentListUrl() }">{{ item.name }}</a>
                   @if (item.brand) {
                     <span class="brand">{{ item.brand }}</span>
                   }
@@ -222,14 +227,14 @@
     <ul class="products-cards">
       @for (item of r.items; track item.id) {
         <li class="product-card">
-          <a class="card-thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [attr.aria-label]="item.name">
+          <a class="card-thumb" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [queryParams]="{ returnTo: currentListUrl() }" [attr.aria-label]="item.name">
             @if (item.thumbnailUrl) {
               <img [src]="item.thumbnailUrl" width="64" height="64" [alt]="item.name" loading="lazy">
             }
           </a>
 
           <div class="card-body">
-            <a class="card-name" [routerLink]="['/admin/proizvodi', item.id, 'uredi']">{{ item.name }}</a>
+            <a class="card-name" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [queryParams]="{ returnTo: currentListUrl() }">{{ item.name }}</a>
             @if (item.brand) {
               <span class="brand">{{ item.brand }}</span>
             }

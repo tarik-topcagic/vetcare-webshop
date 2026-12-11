@@ -6,6 +6,7 @@ import { StockStatus } from '../../../../core/models/product';
 import { formatPrice } from '../../../../shared/utils/format-price';
 import { AdminProductsService } from '../../core/admin-products.service';
 import { AdminSelectComponent, AdminSelectOption } from '../../shared/admin-select/admin-select';
+import { STOCK_OPTIONS } from '../../shared/admin-select/stock-options';
 import {
   AdminCategory,
   AdminProductListItem,
@@ -40,12 +41,6 @@ const SORT_OPTIONS: AdminSelectOption[] = [
   { value: 'price-desc', label: 'Cijena (viša prvo)' },
   { value: 'newest', label: 'Najnovije' },
   { value: 'updated', label: 'Nedavno izmijenjeno' },
-];
-
-const STOCK_OPTIONS: AdminSelectOption[] = [
-  { value: 'Dostupno', label: 'Dostupno', dotClass: 'dot-ok' },
-  { value: 'Ograničene zalihe', label: 'Ograničene zalihe', dotClass: 'dot-warn' },
-  { value: 'Nedostupno', label: 'Nedostupno', dotClass: 'dot-bad' },
 ];
 
 @Component({
@@ -86,6 +81,7 @@ export class AdminProductsPageComponent implements AfterViewInit {
 
   protected readonly chipsCanScrollLeft = signal(false);
   protected readonly chipsCanScrollRight = signal(false);
+  protected readonly currentListUrl = signal(this.router.url);
 
   protected readonly totalPages = computed(() => Math.max(1, this.result()?.totalPages ?? 1));
 
@@ -121,7 +117,10 @@ export class AdminProductsPageComponent implements AfterViewInit {
 
     this.route.queryParamMap
       .pipe(
-        tap((params) => this.syncStateFromParams(params)),
+        tap((params) => {
+          this.syncStateFromParams(params);
+          this.currentListUrl.set(this.router.url);
+        }),
         switchMap((params) =>
           this.productsService.getProducts(this.paramsToQuery(params)).pipe(
             catchError(() => {

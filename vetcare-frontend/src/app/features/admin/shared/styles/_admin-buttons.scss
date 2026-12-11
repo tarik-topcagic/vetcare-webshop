@@ -1,0 +1,16 @@
+%admin-neutral-hover {
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled):not(.active) {
+      background: var(--cream-100);
+      border-color: var(--gold-600);
+      color: var(--forest-800);
+    }
+  }
+}
+
+%admin-neutral-hover-bordered {
+  @extend %admin-neutral-hover;
+  border: 1px solid transparent;
+}

@@ -27,3 +27,57 @@ public record AdminProductsResultDto(
 public record AdminCategoryDto(int Id, string Name, string Slug, int ProductCount);
 
 public record AdminQuickUpdateRequest(bool? IsActive, bool? IsFeatured, string? StockStatus);
+
+public record AdminProductDetailDto(
+    int Id,
+    string Name,
+    string Slug,
+    string? Brand,
+    string? PackageSize,
+    string Description,
+    List<int> CategoryIds,
+    string? VariantGroup,
+    decimal? Price,
+    bool PriceOnRequest,
+    decimal? OldPrice,
+    string? SaleStartDate,
+    string? SaleEndDate,
+    string StockStatus,
+    bool IsActive,
+    bool IsFeatured,
+    string? ImageUrl,
+    DateTime UpdatedAt);
+
+public record AdminProductSaveRequest(
+    string Name,
+    string? Brand,
+    string? PackageSize,
+    string? Description,
+    List<int> CategoryIds,
+    string? VariantGroup,
+    decimal? Price,
+    bool PriceOnRequest,
+    decimal? OldPrice,
+    DateTime? SaleStartDate,
+    DateTime? SaleEndDate,
+    string StockStatus,
+    bool IsActive,
+    bool IsFeatured,
+    DateTime? UpdatedAt);
+
+public record AdminProductSaveResponseDto(AdminProductDetailDto Product, string? NameWarning);
+
+public record AdminProductImageResultDto(string? ImageUrl, DateTime UpdatedAt);
+
+public record AdminVariantGroupDto(string Name, int ProductCount);
+
+public record AdminVariantGroupMemberDto(int Id, string Name, string? PackageSize);
+
+public record AdminPricingPreviewRequest(
+    decimal? Price,
+    bool PriceOnRequest,
+    decimal? OldPrice,
+    DateTime? SaleStartDate,
+    DateTime? SaleEndDate);
+
+public record AdminPricingPreviewDto(decimal? CurrentPrice, decimal? DisplayOldPrice, bool SaleActive, bool PriceOnRequest);

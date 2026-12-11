@@ -3,7 +3,7 @@ export type DescriptionBlock =
   | { type: 'paragraph'; lines: string[] }
   | { type: 'list'; items: string[] };
 
-const KNOWN_HEADINGS = new Set([
+export const KNOWN_HEADINGS = new Set([
   'sastav',
   'indikacije',
   'kontraindikacije',
@@ -22,6 +22,14 @@ const KNOWN_HEADINGS = new Set([
   'aktivna supstanca',
   'ciljne vrste',
   'upozorenje',
+  'primjena',
+  'način primjene i doziranje',
+  'sastav preparata',
+  'djelovanje preparata',
+  'namjena',
+  'mjere opreza',
+  'čuvanje i rok trajanja',
+  'oblik i pakovanje',
 ]);
 
 function isHeading(trimmedLine: string): boolean {

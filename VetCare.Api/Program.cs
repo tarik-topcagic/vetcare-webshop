@@ -166,6 +166,7 @@ app.UseAuthorization();
 app.MapProductEndpoints();
 app.MapAdminEndpoints();
 app.MapAdminProductEndpoints();
+app.MapAdminProductFormEndpoints();
 
 app.MapGet("/api/weatherforecast", () =>
 {

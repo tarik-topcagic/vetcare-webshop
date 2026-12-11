@@ -1,0 +1,134 @@
+<div class="admin-date-picker">
+  <div class="date-trigger-wrap" [class.has-error]="invalid || hasParseError()">
+    <input
+      #textInput
+      [id]="fieldId"
+      type="text"
+      class="date-input-field"
+      role="combobox"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? panelId : null"
+      [attr.aria-label]="labelledBy ? null : ariaLabel"
+      [attr.aria-labelledby]="labelledBy || null"
+      placeholder="dd.mm.gggg"
+      autocomplete="off"
+      inputmode="numeric"
+      [disabled]="disabled"
+      [value]="textValue()"
+      (input)="onTextInput($event)"
+      (focus)="onFocus()"
+      (click)="onInputClick()"
+      (blur)="onBlur()"
+      (keydown)="onInputKeydown($event)"
+    >
+    <button
+      type="button"
+      class="calendar-btn"
+      tabindex="-1"
+      [disabled]="disabled"
+      aria-label="Otvori kalendar"
+      (mousedown)="onCalendarBtnMouseDown($event)"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <path d="M16 2v4M8 2v4M3 10h18"/>
+      </svg>
+    </button>
+  </div>
+
+  <span class="visually-hidden" aria-live="polite">{{ monthHeaderText() }}</span>
+
+  @if (open()) {
+    @if (isMobile()) {
+      <div class="sheet-backdrop" (click)="close(false)"></div>
+      <div #panel class="date-sheet" role="dialog" aria-modal="true" aria-label="Odabir datuma" [id]="panelId">
+        <ng-container [ngTemplateOutlet]="calendarBody" />
+      </div>
+    } @else {
+      <div
+        #panel
+        class="date-panel"
+        [class.upward]="openUpward()"
+        [style]="panelStyle()"
+        role="dialog"
+        [id]="panelId"
+        aria-label="Odabir datuma"
+      >
+        <ng-container [ngTemplateOutlet]="calendarBody" />
+      </div>
+    }
+  }
+</div>
+
+<ng-template #calendarBody>
+  <div class="calendar-header">
+    <button type="button" class="nav-btn" aria-label="Prethodni mjesec" (click)="goToPrevMonth()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" class="month-label-btn" (click)="toggleMonthPicker()">{{ monthLabel() }}</button>
+    <button type="button" class="nav-btn" aria-label="Sljedeći mjesec" (click)="goToNextMonth()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  @if (monthPickerOpen()) {
+    <div class="month-picker">
+      <div class="year-row">
+        <button type="button" class="nav-btn" aria-label="Prethodna godina" (click)="goToPrevYear()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="year-label">{{ viewYear() }}</span>
+        <button type="button" class="nav-btn" aria-label="Sljedeća godina" (click)="goToNextYear()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="month-grid">
+        @for (mo of monthOptions; track mo.index) {
+          <button type="button" class="month-cell" [class.active]="mo.index === viewMonth()" (click)="pickMonth(mo.index)">{{ mo.name }}</button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="weekday-row">
+      @for (wd of weekdayLabels; track wd) {
+        <span>{{ wd }}</span>
+      }
+    </div>
+    <div
+      #grid
+      class="day-grid"
+      role="grid"
+      tabindex="0"
+      [attr.aria-activedescendant]="dayId(focused())"
+      (keydown)="onGridKeydown($event)"
+    >
+      @for (week of weeks(); track $index) {
+        <div class="day-row" role="row">
+          @for (cell of week; track cell.ymd.d + '-' + cell.ymd.m + '-' + cell.ymd.y) {
+            <button
+              type="button"
+              role="gridcell"
+              [id]="dayId(cell.ymd)"
+              tabindex="-1"
+              class="day-cell"
+              [class.muted]="!cell.inCurrentMonth"
+              [class.today]="cell.isToday"
+              [class.selected]="cell.isSelected"
+              [class.focused]="isFocused(cell.ymd)"
+              [class.disabled]="cell.disabled"
+              [attr.aria-disabled]="cell.disabled"
+              [attr.aria-selected]="cell.isSelected"
+              (click)="selectDay(cell)"
+            >{{ cell.ymd.d }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="calendar-footer">
+      <button type="button" class="footer-btn" [disabled]="isTodayDisabled()" (click)="selectToday()">Danas</button>
+      <button type="button" class="footer-btn" [disabled]="!value" (click)="clearValue()">Poništi</button>
+    </div>
+  }
+</ng-template>

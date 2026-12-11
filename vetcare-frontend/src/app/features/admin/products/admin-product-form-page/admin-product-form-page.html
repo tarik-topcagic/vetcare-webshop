@@ -1,0 +1,350 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="skeleton-page">
+      <div class="skeleton-block" style="width: 240px; height: 28px;"></div>
+      <div class="skeleton-block" style="height: 220px;"></div>
+      <div class="skeleton-block" style="height: 220px;"></div>
+    </div>
+  }
+  @case ('notFound') {
+    <div class="empty-state">
+      <p>Proizvod nije pronađen. Možda je uklonjen.</p>
+      <a routerLink="/admin/proizvodi" class="retry-btn">Nazad na listu</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="empty-state">
+      <p>Nije moguće učitati proizvod.</p>
+      <button type="button" class="retry-btn" (click)="reloadAfterConflict()">Pokušaj ponovo</button>
+    </div>
+  }
+  @case ('ready') {
+    <div class="page-head">
+      <button type="button" class="back-link" (click)="cancel()">← Svi proizvodi</button>
+      <h1>{{ isEdit() ? 'Uredi proizvod' : 'Dodaj proizvod' }}</h1>
+      @if (isEdit()) {
+        <button type="button" class="duplicate-btn" (click)="duplicate()">Dupliciraj</button>
+      }
+    </div>
+
+    @if (conflict()) {
+      <div class="conflict-banner" role="alert">
+        <p>Proizvod je u međuvremenu izmijenjen od strane nekog drugog.</p>
+        <button type="button" class="retry-btn" (click)="reloadAfterConflict()">Učitaj ponovo</button>
+      </div>
+    }
+
+    @if (nameWarning()) {
+      <div class="warning-banner">{{ nameWarning() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="cards-grid">
+        <section class="card full">
+          <h2>Osnovno</h2>
+
+          <div class="field" [class.has-error]="fieldHasError('name')">
+            <label for="pf-name">Naziv *</label>
+            <input
+              id="pf-name"
+              #nameInput
+              type="text"
+              formControlName="name"
+              [attr.aria-invalid]="fieldHasError('name')"
+              [attr.aria-describedby]="fieldHasError('name') ? 'pf-name-error' : null"
+            >
+            @if (fieldErrorMessage('name')) {
+              <p class="field-error" id="pf-name-error">{{ fieldErrorMessage('name') }}</p>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="pf-brand">Brend</label>
+              <input id="pf-brand" type="text" formControlName="brand">
+            </div>
+            <div class="field">
+              <label for="pf-package">Pakovanje</label>
+              <input id="pf-package" type="text" formControlName="packageSize">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pf-description">Opis</label>
+            <textarea id="pf-description" rows="8" formControlName="description"></textarea>
+            <p class="field-hint">
+              Prazan red započinje novi paragraf. Redovi koji počinju sa "- " postaju lista.
+              Samo određeni nazivi (npr. "Sastav", "Doziranje", "Napomena") postaju podnaslov.
+            </p>
+            <details class="heading-words">
+              <summary>Koje riječi postaju podnaslov</summary>
+              <p>{{ headingWords }}</p>
+            </details>
+            <button type="button" class="retry-btn preview-toggle" (click)="toggleDescriptionPreview()">
+              {{ descriptionPreviewOpen() ? 'Sakrij pregled' : 'Pregled' }}
+            </button>
+            @if (descriptionPreviewOpen()) {
+              <div class="description-preview">
+                <app-description [text]="form.controls.description.value" />
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Cijena i akcija</h2>
+
+          <div class="switch-row">
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              [class.on]="form.controls.priceOnRequest.value"
+              [attr.aria-checked]="form.controls.priceOnRequest.value"
+              (click)="form.controls.priceOnRequest.setValue(!form.controls.priceOnRequest.value); form.controls.priceOnRequest.markAsDirty()"
+            >
+              <span class="track"><span class="thumb-dot"></span></span>
+            </button>
+            <span>Na upit</span>
+          </div>
+
+          <div class="field" [class.has-error]="fieldHasError('priceInput')">
+            <label for="pf-price">Cijena</label>
+            <div class="price-input">
+              <input id="pf-price" type="text" inputmode="decimal" formControlName="priceInput" (blur)="onPriceBlur('priceInput')">
+              <span class="suffix">KM</span>
+            </div>
+            @if (fieldErrorMessage('priceInput')) {
+              <p class="field-error">{{ fieldErrorMessage('priceInput') }}</p>
+            }
+          </div>
+
+          <div class="field" [class.has-error]="fieldHasError('oldPriceInput')">
+            <label for="pf-old-price">Stara cijena</label>
+            <div class="price-input">
+              <input id="pf-old-price" type="text" inputmode="decimal" formControlName="oldPriceInput" (blur)="onPriceBlur('oldPriceInput')">
+              <span class="suffix">KM</span>
+            </div>
+            @if (fieldErrorMessage('oldPriceInput')) {
+              <p class="field-error">{{ fieldErrorMessage('oldPriceInput') }}</p>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field" [class.has-error]="fieldHasError('saleStartDate')">
+              <label id="pf-sale-start-label">Početak akcije</label>
+              <app-admin-date-picker
+                [value]="form.controls.saleStartDate.value"
+                [max]="form.controls.saleEndDate.value || null"
+                [disabled]="form.controls.saleStartDate.disabled"
+                [invalid]="fieldHasError('saleStartDate')"
+                labelledBy="pf-sale-start-label"
+                (valueChange)="onSaleDateChange('saleStartDate', $event)"
+                (invalidChange)="onDateInvalidChange('saleStartDate', $event)"
+              />
+              @if (fieldErrorMessage('saleStartDate')) {
+                <p class="field-error">{{ fieldErrorMessage('saleStartDate') }}</p>
+              }
+            </div>
+            <div class="field" [class.has-error]="fieldHasError('saleEndDate')">
+              <label id="pf-sale-end-label">Kraj akcije</label>
+              <app-admin-date-picker
+                [value]="form.controls.saleEndDate.value"
+                [min]="form.controls.saleStartDate.value || null"
+                [disabled]="form.controls.saleEndDate.disabled"
+                [invalid]="fieldHasError('saleEndDate')"
+                labelledBy="pf-sale-end-label"
+                (valueChange)="onSaleDateChange('saleEndDate', $event)"
+                (invalidChange)="onDateInvalidChange('saleEndDate', $event)"
+              />
+              @if (fieldErrorMessage('saleEndDate')) {
+                <p class="field-error">{{ fieldErrorMessage('saleEndDate') }}</p>
+              }
+            </div>
+          </div>
+
+          @if (previewLine()) {
+            <p class="preview-line">{{ previewLine() }}</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2>Zalihe i vidljivost</h2>
+
+          <div class="field" [class.has-error]="fieldHasError('stockStatus')">
+            <span class="field-label" id="pf-stock-label">Status zaliha</span>
+            <app-admin-select
+              [options]="stockOptions"
+              [value]="form.controls.stockStatus.value"
+              labelledBy="pf-stock-label"
+              (valueChange)="form.controls.stockStatus.setValue($any($event)); form.controls.stockStatus.markAsDirty()"
+            />
+            @if (fieldErrorMessage('stockStatus')) {
+              <p class="field-error">{{ fieldErrorMessage('stockStatus') }}</p>
+            }
+          </div>
+
+          <div class="switch-row">
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              [class.on]="form.controls.isActive.value"
+              [attr.aria-checked]="form.controls.isActive.value"
+              (click)="form.controls.isActive.setValue(!form.controls.isActive.value); form.controls.isActive.markAsDirty()"
+            >
+              <span class="track"><span class="thumb-dot"></span></span>
+            </button>
+            <span>Aktivan</span>
+          </div>
+
+          <div class="switch-row">
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              [class.on]="form.controls.isFeatured.value"
+              [attr.aria-checked]="form.controls.isFeatured.value"
+              (click)="form.controls.isFeatured.setValue(!form.controls.isFeatured.value); form.controls.isFeatured.markAsDirty()"
+            >
+              <span class="track"><span class="thumb-dot"></span></span>
+            </button>
+            <span>Izdvojeno</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Kategorije</h2>
+          <div class="category-chips">
+            @for (cat of categories(); track cat.id) {
+              <button
+                type="button"
+                class="chip"
+                [class.active]="isCategorySelected(cat.id)"
+                [attr.aria-pressed]="isCategorySelected(cat.id)"
+                (click)="toggleCategory(cat.id)"
+              >{{ cat.name }}</button>
+            }
+          </div>
+          @if (form.controls.categoryIds.value.length === 0) {
+            <p class="field-hint">Bez odabrane kategorije - proizvod će se prikazivati u "Bez kategorije".</p>
+          }
+          @if (fieldErrorMessage('categoryIds')) {
+            <p class="field-error">{{ fieldErrorMessage('categoryIds') }}</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2>Varijante</h2>
+          <div class="field variant-field">
+            <label for="pf-variant">Grupa varijanti</label>
+            <input
+              id="pf-variant"
+              type="text"
+              autocomplete="off"
+              formControlName="variantGroup"
+              (input)="onVariantGroupInput($any($event.target).value)"
+              (focus)="variantGroupPanelOpen.set(true)"
+              (blur)="closeVariantGroupPanel()"
+            >
+            @if (variantGroupPanelOpen() && filteredVariantGroups().length > 0) {
+              <ul class="variant-suggestions">
+                @for (g of filteredVariantGroups(); track g.name) {
+                  <li>
+                    <button type="button" (mousedown)="selectVariantGroup(g.name)">
+                      {{ g.name }} <span class="count">({{ g.productCount }})</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if (variantGroupMembers().length > 0) {
+            <div class="variant-members">
+              <p class="field-hint">Ostali proizvodi u ovoj grupi:</p>
+              <ul>
+                @for (m of variantGroupMembers(); track m.id) {
+                  <li>
+                    <a [routerLink]="['/admin/proizvodi', m.id, 'uredi']" [queryParams]="{ returnTo }">
+                      {{ m.name }}{{ m.packageSize ? ', ' + m.packageSize : '' }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+
+        <section class="card full">
+          <h2>Slika</h2>
+
+          <div
+            class="dropzone"
+            [class.drag-over]="dragOver()"
+            tabindex="0"
+            role="button"
+            aria-label="Dodaj sliku proizvoda"
+            (click)="openFilePicker()"
+            (keydown.enter)="openFilePicker()"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave()"
+            (drop)="onDrop($event)"
+          >
+            @if (imagePreviewUrl() || imageUrl()) {
+              <img [src]="imagePreviewUrl() ?? imageUrl()" alt="" class="image-preview">
+            } @else {
+              <div class="dropzone-placeholder">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="M21 15l-5-5L5 21"/>
+                </svg>
+                <p>Povucite sliku ovdje ili kliknite za odabir</p>
+              </div>
+            }
+
+            @if (imageUploading()) {
+              <div class="upload-progress">
+                <div class="bar" [style.width.%]="imageUploadProgress()"></div>
+              </div>
+            }
+          </div>
+
+          <input
+            #fileInput
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="visually-hidden"
+            (change)="onFileSelected($event)"
+          >
+
+          <div class="image-actions">
+            <button type="button" class="retry-btn" (click)="openFilePicker()">Odaberi sliku</button>
+            @if (imagePreviewUrl() || imageUrl()) {
+              <button type="button" class="remove-image-btn" (click)="removeImage()">Ukloni sliku</button>
+            }
+          </div>
+
+          @if (imageClientError()) {
+            <p class="field-error">{{ imageClientError() }}</p>
+          }
+          <p class="field-hint">Preporučena minimalna veličina: 800×800 px. JPEG, PNG ili WebP, maksimalno 8 MB.</p>
+        </section>
+      </div>
+
+      <div class="save-bar">
+        <button type="button" class="cancel-btn" (click)="cancel()">Odustani</button>
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="saving() || (isEdit() && form.pristine && !pendingImageFile())"
+        >{{ saving() ? 'Spremanje…' : 'Sačuvaj' }}</button>
+      </div>
+    </form>
+  }
+}
+
+@if (toast()) {
+  <div class="toast" role="alert">{{ toast() }}</div>
+}

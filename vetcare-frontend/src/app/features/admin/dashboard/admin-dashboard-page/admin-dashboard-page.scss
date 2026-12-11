@@ -1,3 +1,5 @@
+@use '../../shared/styles/admin-buttons' as *;
+
 :host {
   display: block;
 }
@@ -33,9 +35,7 @@ h1 {
   font-weight: 600;
   font-size: 13.5px;
 
-  &:hover {
-    background: var(--cream-100);
-  }
+  @extend %admin-neutral-hover;
 }
 
 .stat-row {
@@ -283,10 +283,7 @@ h1 {
   font-weight: 700;
   color: var(--forest-800);
 
-  &:hover {
-    background: var(--cream-100);
-    border-color: var(--gold-600);
-  }
+  @extend %admin-neutral-hover;
 }
 
 @media (max-width: 767px) {

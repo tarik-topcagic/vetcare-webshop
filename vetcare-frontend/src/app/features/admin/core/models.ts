@@ -93,3 +93,82 @@ export interface AdminQuickUpdate {
   isFeatured?: boolean;
   stockStatus?: StockStatus;
 }
+
+export interface AdminProductDetail {
+  id: number;
+  name: string;
+  slug: string;
+  brand: string | null;
+  packageSize: string | null;
+  description: string;
+  categoryIds: number[];
+  variantGroup: string | null;
+  price: number | null;
+  priceOnRequest: boolean;
+  oldPrice: number | null;
+  saleStartDate: string | null;
+  saleEndDate: string | null;
+  stockStatus: StockStatus;
+  isActive: boolean;
+  isFeatured: boolean;
+  imageUrl: string | null;
+  updatedAt: string;
+}
+
+export interface AdminProductSaveRequest {
+  name: string;
+  brand: string | null;
+  packageSize: string | null;
+  description: string | null;
+  categoryIds: number[];
+  variantGroup: string | null;
+  price: number | null;
+  priceOnRequest: boolean;
+  oldPrice: number | null;
+  saleStartDate: string | null;
+  saleEndDate: string | null;
+  stockStatus: StockStatus;
+  isActive: boolean;
+  isFeatured: boolean;
+  updatedAt: string | null;
+}
+
+export interface AdminProductSaveResponse {
+  product: AdminProductDetail;
+  nameWarning: string | null;
+}
+
+export interface AdminFieldErrorsResponse {
+  errors: Record<string, string[]>;
+}
+
+export interface AdminProductImageResult {
+  imageUrl: string | null;
+  updatedAt: string;
+}
+
+export interface AdminVariantGroup {
+  name: string;
+  productCount: number;
+}
+
+export interface AdminVariantGroupMember {
+  id: number;
+  name: string;
+  packageSize: string | null;
+}
+
+export interface AdminPricingPreviewRequest {
+  price: number | null;
+  priceOnRequest: boolean;
+  oldPrice: number | null;
+  saleStartDate: string | null;
+  saleEndDate: string | null;
+}
+
+export interface AdminPricingPreview {
+  currentPrice: number | null;
+  displayOldPrice: number | null;
+  saleActive: boolean;
+  priceOnRequest: boolean;
+}
