@@ -1,6 +1,4 @@
 :host {
-  /* The grid item should be the .trust-item div itself, not this wrapper -
-     matches the pattern used by app-quick-search-pill. */
   display: contents;
 }
 
@@ -40,5 +38,9 @@
   .trust-item {
     border-right: none;
     border-bottom: 1px solid var(--line);
+  }
+
+  :host(:last-child) .trust-item {
+    border-bottom: none;
   }
 }

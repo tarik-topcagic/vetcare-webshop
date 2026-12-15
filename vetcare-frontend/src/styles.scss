@@ -15,12 +15,15 @@
   --radius: 2px;
   --radius-control: 13px;
   --sale: #a8432c;
+  --sale-price: #d63a2e;
+  --sale-price-compact: #cd3428;
   --utilbar-height: 31px;
   --header-height: 76px;
   --catnav-height: 46px;
   --hero-pop-duration: 900ms;
   --hero-pop-scale-from: 0.97;
   --hero-pop-shift: 10px;
+  --gold-tint-gradient: linear-gradient(180deg, #fcf3da, var(--cream-50) 70%);
 }
 
 * {
@@ -186,4 +189,9 @@ li.reveal.revealed {
 .pager-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.pager-btn-soft:hover:not(:disabled) {
+  background: var(--cream-50);
+  border-color: var(--gold-600);
 }

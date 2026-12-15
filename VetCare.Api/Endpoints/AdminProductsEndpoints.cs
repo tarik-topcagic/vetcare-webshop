@@ -28,7 +28,7 @@ public static class AdminProductsEndpoints
         string Name,
         string? Brand,
         decimal? Price,
-        decimal? OldPrice,
+        decimal? SalePrice,
         DateTime? SaleStartDate,
         DateTime? SaleEndDate,
         bool PriceOnRequest,
@@ -54,7 +54,7 @@ public static class AdminProductsEndpoints
     private static bool MatchesStatus(
         string status,
         bool isActive,
-        bool saleActive,
+        bool onSaleAdmin,
         string stockStatus,
         bool priceOnRequest,
         bool isFeatured,
@@ -64,7 +64,7 @@ public static class AdminProductsEndpoints
     {
         "active" => isActive,
         "hidden" => !isActive,
-        "onSale" => isActive && saleActive,
+        "onSale" => isActive && onSaleAdmin,
         "unavailable" => isActive && stockStatus == Models.StockStatus.Nedostupno,
         "limited" => stockStatus == Models.StockStatus.OgraniceneZalihe,
         "priceOnRequest" => isActive && priceOnRequest,
@@ -115,7 +115,7 @@ public static class AdminProductsEndpoints
                 p.Name,
                 p.Brand,
                 p.Price,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.PriceOnRequest,
@@ -133,21 +133,22 @@ public static class AdminProductsEndpoints
 
         var computed = rows.Select(r =>
         {
-            var saleActive = pricing.IsSaleActive(r.Price, r.OldPrice, r.SaleStartDate, r.SaleEndDate, now);
+            var state = pricing.GetSaleState(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now);
+            var onSaleAdmin = pricing.IsOnSaleAdmin(r.Price, r.SalePrice, r.SaleEndDate, now);
             var problems = AdminProductProblems.Build(r.HasCategory, r.HasImage, r.Price, r.PriceOnRequest, r.Description);
-            if (r.OldPrice is not null && r.SaleEndDate is not null && r.SaleEndDate < now)
+            if (r.SalePrice is not null && r.SaleEndDate is not null && r.SaleEndDate < now)
             {
                 problems.Add("Akcija istekla");
             }
 
-            return new { Row = r, SaleActive = saleActive, Problems = problems };
+            return new { Row = r, State = state, OnSaleAdmin = onSaleAdmin, Problems = problems };
         }).ToList();
 
         var statusCounts = new Dictionary<string, int> { ["all"] = computed.Count };
         foreach (var key in StatusKeys)
         {
             statusCounts[key] = computed.Count(c => MatchesStatus(
-                key, c.Row.IsActive, c.SaleActive, c.Row.StockStatus, c.Row.PriceOnRequest,
+                key, c.Row.IsActive, c.OnSaleAdmin, c.Row.StockStatus, c.Row.PriceOnRequest,
                 c.Row.IsFeatured, c.Row.HasImage, c.Row.HasCategory, c.Problems.Count));
         }
 
@@ -155,7 +156,7 @@ public static class AdminProductsEndpoints
         var filtered = string.IsNullOrEmpty(normalizedStatus) || normalizedStatus == "all"
             ? computed
             : computed.Where(c => MatchesStatus(
-                normalizedStatus, c.Row.IsActive, c.SaleActive, c.Row.StockStatus, c.Row.PriceOnRequest,
+                normalizedStatus, c.Row.IsActive, c.OnSaleAdmin, c.Row.StockStatus, c.Row.PriceOnRequest,
                 c.Row.IsFeatured, c.Row.HasImage, c.Row.HasCategory, c.Problems.Count)).ToList();
 
         var totalCount = filtered.Count;
@@ -163,17 +164,19 @@ public static class AdminProductsEndpoints
         filtered = (sort?.Trim()) switch
         {
             "name-desc" => filtered.OrderByDescending(c => c.Row.Name, StringComparer.Ordinal).ToList(),
-            "price-asc" => filtered.OrderBy(c => pricing.GetCurrentPrice(c.Row.Price, c.Row.PriceOnRequest) ?? decimal.MaxValue).ToList(),
-            "price-desc" => filtered.OrderByDescending(c => pricing.GetCurrentPrice(c.Row.Price, c.Row.PriceOnRequest) ?? decimal.MinValue).ToList(),
+            "price-asc" => filtered.OrderBy(c => pricing.GetEffectivePrice(c.Row.Price, c.Row.PriceOnRequest, c.Row.SalePrice, c.Row.SaleStartDate, c.Row.SaleEndDate, now) ?? decimal.MaxValue).ToList(),
+            "price-desc" => filtered.OrderByDescending(c => pricing.GetEffectivePrice(c.Row.Price, c.Row.PriceOnRequest, c.Row.SalePrice, c.Row.SaleStartDate, c.Row.SaleEndDate, now) ?? decimal.MinValue).ToList(),
             "newest" => filtered.OrderByDescending(c => c.Row.CreatedAt).ToList(),
             "updated" => filtered.OrderByDescending(c => c.Row.UpdatedAt).ToList(),
-            _ => filtered.OrderBy(c => c.Row.Name, StringComparer.Ordinal).ToList(),
+            _ => normalizedStatus == "onSale"
+                ? filtered.OrderBy(c => c.State == SaleState.Upcoming ? 1 : 0).ThenBy(c => c.Row.Name, StringComparer.Ordinal).ToList()
+                : filtered.OrderBy(c => c.Row.Name, StringComparer.Ordinal).ToList(),
         };
 
         var pageItems = filtered
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => ToDto(c.Row, c.SaleActive, c.Problems, pricing))
+            .Select(c => ToDto(c.Row, c.State, c.Problems, pricing, now))
             .ToList();
 
         var totalPages = totalCount == 0 ? 0 : (int)Math.Ceiling(totalCount / (double)pageSize);
@@ -181,22 +184,30 @@ public static class AdminProductsEndpoints
         return Results.Ok(new AdminProductsResultDto(pageItems, totalCount, page, pageSize, totalPages, statusCounts));
     }
 
-    private static AdminProductListItemDto ToDto(AdminProductRow r, bool saleActive, List<string> problems, ISalePricingService pricing) =>
-        new(
+    private static AdminProductListItemDto ToDto(AdminProductRow r, SaleState state, List<string> problems, ISalePricingService pricing, DateTime now)
+    {
+        var discountPercent = state == SaleState.None ? null : pricing.GetDiscountPercent(r.Price, r.SalePrice);
+
+        return new(
             r.Id,
             r.Name,
             r.Brand,
             r.ThumbnailUrl,
             r.Price,
-            pricing.GetCurrentPrice(r.Price, r.PriceOnRequest),
-            r.OldPrice,
-            saleActive,
+            pricing.GetEffectivePrice(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
+            r.SalePrice,
+            state.ToString().ToLowerInvariant(),
+            discountPercent,
+            state == SaleState.Active ? SaleDateHelper.ToLocalDateString(r.SaleEndDate) : null,
+            state == SaleState.Upcoming ? SaleDateHelper.ToLocalDateString(r.SaleStartDate) : null,
+            state == SaleState.Upcoming ? SaleDateHelper.DaysUntil(r.SaleStartDate, now) : null,
             r.PriceOnRequest,
             r.StockStatus,
             r.IsActive,
             r.IsFeatured,
             r.Categories,
             problems);
+    }
 
     private static async Task<IResult> GetCategories(VetCareDbContext db)
     {
@@ -241,7 +252,7 @@ public static class AdminProductsEndpoints
                 p.Name,
                 p.Brand,
                 p.Price,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.PriceOnRequest,
@@ -258,13 +269,13 @@ public static class AdminProductsEndpoints
             .FirstAsync();
 
         var now = DateTime.UtcNow;
-        var saleActive = pricing.IsSaleActive(row.Price, row.OldPrice, row.SaleStartDate, row.SaleEndDate, now);
+        var state = pricing.GetSaleState(row.Price, row.PriceOnRequest, row.SalePrice, row.SaleStartDate, row.SaleEndDate, now);
         var problems = AdminProductProblems.Build(row.HasCategory, row.HasImage, row.Price, row.PriceOnRequest, row.Description);
-        if (row.OldPrice is not null && row.SaleEndDate is not null && row.SaleEndDate < now)
+        if (row.SalePrice is not null && row.SaleEndDate is not null && row.SaleEndDate < now)
         {
             problems.Add("Akcija istekla");
         }
 
-        return Results.Ok(ToDto(row, saleActive, problems, pricing));
+        return Results.Ok(ToDto(row, state, problems, pricing, now));
     }
 }

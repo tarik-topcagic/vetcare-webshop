@@ -3,50 +3,161 @@ using VetCare.Api.Models;
 
 namespace VetCare.Api.Services;
 
-/// <summary>
-/// Single source of truth for "is this product's sale currently active" and
-/// "what price should be shown for it". Exists so the products API and the
-/// future order endpoint never duplicate this rule.
-///
-/// Primitive-based overloads (decimal?/DateTime? instead of a Product) exist
-/// because list/related queries project a handful of raw columns out of SQL
-/// before mapping to a DTO in memory - they never materialize a full Product.
-/// </summary>
+public enum SaleState
+{
+    None,
+    Active,
+    Upcoming,
+}
+
 public interface ISalePricingService
 {
-    /// <summary>Expression form, for use inside EF Core queries (Where/OrderBy)
-    /// so the check runs in SQL instead of after materializing every row.</summary>
+    SaleState GetSaleState(decimal? price, bool priceOnRequest, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
+
     Expression<Func<Product, bool>> IsSaleActiveExpression(DateTime now);
 
-    bool IsSaleActive(decimal? price, decimal? oldPrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
+    bool IsSaleActive(decimal? price, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
 
-    /// <summary>The price to charge right now. Null only when PriceOnRequest.</summary>
-    decimal? GetCurrentPrice(decimal? price, bool priceOnRequest);
+    bool IsOnSaleAdmin(decimal? price, decimal? salePrice, DateTime? saleEnd, DateTime now);
 
-    /// <summary>OldPrice to display (struck through) next to the current price,
-    /// or null when there is no currently active sale.</summary>
-    decimal? GetDisplayOldPrice(decimal? price, decimal? oldPrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
+    decimal? GetEffectivePrice(decimal? price, bool priceOnRequest, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
+
+    decimal? GetDisplayOldPrice(decimal? price, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now);
+
+    int? GetDiscountPercent(decimal? price, decimal? salePrice);
+
+    decimal? GetSavings(decimal? price, decimal? salePrice);
+
+    Expression<Func<Product, decimal>> DiscountFractionExpression(DateTime now);
+
+    Expression<Func<Product, int>> RecommendedRankExpression(DateTime now);
+
+    Expression<Func<Product, decimal>> RecommendedDiscountExpression(DateTime now);
+
+    Expression<Func<Product, decimal?>> EffectivePriceExpression(DateTime now);
+
+    Expression<Func<Product, bool>> EffectivePriceAtLeastExpression(decimal min, DateTime now);
+
+    Expression<Func<Product, bool>> EffectivePriceAtMostExpression(decimal max, DateTime now);
 }
 
 public class SalePricingService : ISalePricingService
 {
+    public SaleState GetSaleState(decimal? price, bool priceOnRequest, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now)
+    {
+        if (priceOnRequest || price is null || salePrice is null || salePrice.Value >= price.Value)
+        {
+            return SaleState.None;
+        }
+
+        if (saleStart is not null && saleStart.Value > now)
+        {
+            return SaleState.Upcoming;
+        }
+
+        if (saleEnd is not null && saleEnd.Value < now)
+        {
+            return SaleState.None;
+        }
+
+        return SaleState.Active;
+    }
+
     public Expression<Func<Product, bool>> IsSaleActiveExpression(DateTime now) => product =>
-        product.OldPrice != null
+        product.SalePrice != null
         && product.Price != null
-        && product.OldPrice.Value > product.Price.Value
+        && product.SalePrice.Value < product.Price.Value
         && (product.SaleStartDate == null || product.SaleStartDate <= now)
         && (product.SaleEndDate == null || product.SaleEndDate >= now);
 
-    public bool IsSaleActive(decimal? price, decimal? oldPrice, DateTime? saleStart, DateTime? saleEnd, DateTime now) =>
-        oldPrice != null
+    public bool IsSaleActive(decimal? price, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now) =>
+        salePrice != null
         && price != null
-        && oldPrice.Value > price.Value
+        && salePrice.Value < price.Value
         && (saleStart == null || saleStart <= now)
         && (saleEnd == null || saleEnd >= now);
 
-    public decimal? GetCurrentPrice(decimal? price, bool priceOnRequest) =>
-        priceOnRequest ? null : price;
+    public bool IsOnSaleAdmin(decimal? price, decimal? salePrice, DateTime? saleEnd, DateTime now) =>
+        salePrice != null
+        && price != null
+        && salePrice.Value < price.Value
+        && (saleEnd == null || saleEnd >= now);
 
-    public decimal? GetDisplayOldPrice(decimal? price, decimal? oldPrice, DateTime? saleStart, DateTime? saleEnd, DateTime now) =>
-        IsSaleActive(price, oldPrice, saleStart, saleEnd, now) ? oldPrice : null;
+    public decimal? GetEffectivePrice(decimal? price, bool priceOnRequest, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now)
+    {
+        if (priceOnRequest) return null;
+        return IsSaleActive(price, salePrice, saleStart, saleEnd, now) ? salePrice : price;
+    }
+
+    public decimal? GetDisplayOldPrice(decimal? price, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now) =>
+        IsSaleActive(price, salePrice, saleStart, saleEnd, now) ? price : null;
+
+    public int? GetDiscountPercent(decimal? price, decimal? salePrice)
+    {
+        if (price is null || salePrice is null || salePrice.Value >= price.Value) return null;
+        var percent = (int)Math.Round((price.Value - salePrice.Value) / price.Value * 100m, MidpointRounding.AwayFromZero);
+        return percent >= 1 ? percent : null;
+    }
+
+    public decimal? GetSavings(decimal? price, decimal? salePrice) =>
+        price is not null && salePrice is not null && salePrice.Value < price.Value ? price.Value - salePrice.Value : null;
+
+    public Expression<Func<Product, decimal>> DiscountFractionExpression(DateTime now) => product =>
+        product.SalePrice != null
+        && product.Price != null
+        && product.SalePrice.Value < product.Price.Value
+        && (product.SaleStartDate == null || product.SaleStartDate <= now)
+        && (product.SaleEndDate == null || product.SaleEndDate >= now)
+            ? (product.Price.Value - product.SalePrice.Value) / product.Price.Value
+            : 0m;
+
+    public Expression<Func<Product, int>> RecommendedRankExpression(DateTime now) => product =>
+        product.StockStatus == Models.StockStatus.Nedostupno
+            ? 2
+            : (product.SalePrice != null
+                && product.Price != null
+                && product.SalePrice.Value < product.Price.Value
+                && (product.SaleStartDate == null || product.SaleStartDate <= now)
+                && (product.SaleEndDate == null || product.SaleEndDate >= now)
+                ? 0
+                : 1);
+
+    public Expression<Func<Product, decimal>> RecommendedDiscountExpression(DateTime now) => product =>
+        product.StockStatus != Models.StockStatus.Nedostupno
+        && product.SalePrice != null
+        && product.Price != null
+        && product.SalePrice.Value < product.Price.Value
+        && (product.SaleStartDate == null || product.SaleStartDate <= now)
+        && (product.SaleEndDate == null || product.SaleEndDate >= now)
+            ? (product.Price.Value - product.SalePrice.Value) / product.Price.Value
+            : 0m;
+
+    public Expression<Func<Product, decimal?>> EffectivePriceExpression(DateTime now) => product =>
+        product.PriceOnRequest
+            ? (decimal?)null
+            : (product.SalePrice != null
+                && product.Price != null
+                && product.SalePrice.Value < product.Price.Value
+                && (product.SaleStartDate == null || product.SaleStartDate <= now)
+                && (product.SaleEndDate == null || product.SaleEndDate >= now)
+                ? product.SalePrice
+                : product.Price);
+
+    public Expression<Func<Product, bool>> EffectivePriceAtLeastExpression(decimal min, DateTime now) => product =>
+        (product.SalePrice != null
+            && product.Price != null
+            && product.SalePrice.Value < product.Price.Value
+            && (product.SaleStartDate == null || product.SaleStartDate <= now)
+            && (product.SaleEndDate == null || product.SaleEndDate >= now)
+            ? product.SalePrice
+            : product.Price) >= min;
+
+    public Expression<Func<Product, bool>> EffectivePriceAtMostExpression(decimal max, DateTime now) => product =>
+        (product.SalePrice != null
+            && product.Price != null
+            && product.SalePrice.Value < product.Price.Value
+            && (product.SaleStartDate == null || product.SaleStartDate <= now)
+            && (product.SaleEndDate == null || product.SaleEndDate >= now)
+            ? product.SalePrice
+            : product.Price) <= max;
 }

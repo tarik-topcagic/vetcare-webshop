@@ -5,6 +5,10 @@
 .trust {
   background: var(--cream-100);
   border-bottom: 1px solid var(--line);
+
+  &.adjacent-sale {
+    border-bottom: none;
+  }
 }
 
 .wrap {

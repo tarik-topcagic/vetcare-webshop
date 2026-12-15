@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TrustBadgeComponent, TrustBadgeIcon } from '../trust-badge/trust-badge';
+import { SaleVisibilityService } from '../../../core/services/sale-visibility.service';
 
 interface TrustBadgeData {
   icon: TrustBadgeIcon;
@@ -21,4 +22,5 @@ const BADGES: TrustBadgeData[] = [
 })
 export class TrustStripComponent {
   protected readonly badges = BADGES;
+  protected readonly saleVisibility = inject(SaleVisibilityService);
 }

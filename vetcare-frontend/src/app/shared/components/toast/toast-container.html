@@ -1,0 +1,5 @@
+<div class="toast-viewport">
+  @for (t of toastService.toasts(); track t.id) {
+    <app-toast [toast]="t" />
+  }
+</div>

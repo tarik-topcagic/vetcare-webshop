@@ -17,7 +17,7 @@ public static class AdminEndpoints
 
         var group = app.MapGroup("/api/admin").RequireAuthorization();
         group.MapGet("/me", Me);
-        group.MapPost("/logout", Logout);
+        group.MapPost("/logout", (Delegate)Logout);
         group.MapGet("/dashboard", GetDashboard);
     }
 
@@ -70,7 +70,7 @@ public static class AdminEndpoints
                 p.Name,
                 p.Slug,
                 p.Price,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.PriceOnRequest,
@@ -81,7 +81,8 @@ public static class AdminEndpoints
             })
             .ToListAsync();
 
-        var onSale = rows.Count(r => pricing.IsSaleActive(r.Price, r.OldPrice, r.SaleStartDate, r.SaleEndDate, now));
+        var onSale = rows.Count(r => pricing.IsSaleActive(r.Price, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now));
+        var upcomingSales = rows.Count(r => pricing.GetSaleState(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now) == SaleState.Upcoming);
         var unavailable = rows.Count(r => r.StockStatus == Models.StockStatus.Nedostupno);
         var priceOnRequest = rows.Count(r => r.PriceOnRequest);
 
@@ -103,7 +104,7 @@ public static class AdminEndpoints
             .Select(r => new AdminAttentionItemDto(r.Id, r.Name, r.Slug, r.Problems))
             .ToList();
 
-        var counts = new AdminDashboardCountsDto(rows.Count, onSale, unavailable, priceOnRequest, withProblems.Count);
+        var counts = new AdminDashboardCountsDto(rows.Count, onSale, upcomingSales, unavailable, priceOnRequest, withProblems.Count);
 
         var recentRows = await db.Products
             .AsNoTracking()
@@ -116,6 +117,9 @@ public static class AdminEndpoints
                 p.Name,
                 p.Slug,
                 p.Price,
+                p.SalePrice,
+                p.SaleStartDate,
+                p.SaleEndDate,
                 p.PriceOnRequest,
                 p.StockStatus,
                 MainImageUrl = p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
@@ -127,7 +131,7 @@ public static class AdminEndpoints
                 r.Id,
                 r.Name,
                 r.Slug,
-                pricing.GetCurrentPrice(r.Price, r.PriceOnRequest),
+                pricing.GetEffectivePrice(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
                 r.PriceOnRequest,
                 r.StockStatus,
                 r.MainImageUrl))

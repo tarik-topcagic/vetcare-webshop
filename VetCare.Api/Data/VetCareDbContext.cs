@@ -17,7 +17,7 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options) : DbCo
         modelBuilder.Entity<Product>(e =>
         {
             e.Property(p => p.Price).HasPrecision(10, 2);
-            e.Property(p => p.OldPrice).HasPrecision(10, 2);
+            e.Property(p => p.SalePrice).HasPrecision(10, 2);
 
             e.HasIndex(p => p.Slug).IsUnique();
 

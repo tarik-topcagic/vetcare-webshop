@@ -8,12 +8,19 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Net.Http.Headers;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Memory;
 using VetCare.Api.Data;
 using VetCare.Api.Endpoints;
 using VetCare.Api.Services;
 
 static bool HasContentHash(string fileName) =>
     Regex.IsMatch(fileName, @"-[0-9a-zA-Z]{8,}\.[^.]+$");
+
+Configuration.Default.MemoryAllocator = MemoryAllocator.Create(new MemoryAllocatorOptions
+{
+    AllocationLimitMegabytes = 512,
+});
 
 var builder = WebApplication.CreateBuilder(args);
 

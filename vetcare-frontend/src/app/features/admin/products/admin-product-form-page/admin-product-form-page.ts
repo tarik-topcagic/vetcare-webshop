@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -11,10 +11,13 @@ import { ActivatedRoute, CanDeactivateFn, Router, RouterLink } from '@angular/ro
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { StockStatus } from '../../../../core/models/product';
+import { daysUntilLabel } from '../../../../shared/utils/days-until-label';
+import { formatDateBs } from '../../../../shared/utils/format-date-bs';
 import { formatPrice } from '../../../../shared/utils/format-price';
 import { DescriptionComponent } from '../../../../shared/components/description/description';
 import { KNOWN_HEADINGS } from '../../../../shared/components/description/description-parser';
 import { AdminProductFormService } from '../../core/admin-product-form.service';
+import { DecimalInputDirective } from '../../shared/decimal-input/decimal-input';
 import {
   AdminCategory,
   AdminFieldErrorsResponse,
@@ -28,6 +31,7 @@ import { AdminProductsService } from '../../core/admin-products.service';
 import { AdminSelectComponent } from '../../shared/admin-select/admin-select';
 import { AdminDatePickerComponent } from '../../shared/admin-date-picker/admin-date-picker';
 import { STOCK_OPTIONS } from '../../shared/admin-select/stock-options';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 
 type PageState = 'loading' | 'ready' | 'notFound' | 'error';
 
@@ -51,15 +55,15 @@ function decimalInputValidator(): ValidatorFn {
   };
 }
 
-function oldPriceValidator(): ValidatorFn {
+function salePriceValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     if (!control.parent) return null;
-    const oldPrice = parseDecimal(control.value);
-    if (oldPrice == null) return null;
+    const salePrice = parseDecimal(control.value);
+    if (salePrice == null) return null;
     if (control.parent.get('priceOnRequest')?.value) return null;
     const price = parseDecimal(control.parent.get('priceInput')?.value);
-    if (price != null && oldPrice <= price) {
-      return { oldPriceNotGreater: true };
+    if (price != null && salePrice >= price) {
+      return { salePriceNotLower: true };
     }
     return null;
   };
@@ -76,6 +80,44 @@ function saleEndValidator(): ValidatorFn {
   };
 }
 
+interface FormSnapshot {
+  name: string;
+  brand: string;
+  packageSize: string;
+  description: string;
+  categoryIds: string;
+  variantGroup: string;
+  priceOnRequest: boolean;
+  price: number | null;
+  salePrice: number | null;
+  saleStartDate: string;
+  saleEndDate: string;
+  stockStatus: StockStatus;
+  isActive: boolean;
+  isFeatured: boolean;
+  hasPendingImage: boolean;
+}
+
+function snapshotsEqual(a: FormSnapshot, b: FormSnapshot): boolean {
+  return (
+    a.name === b.name &&
+    a.brand === b.brand &&
+    a.packageSize === b.packageSize &&
+    a.description === b.description &&
+    a.categoryIds === b.categoryIds &&
+    a.variantGroup === b.variantGroup &&
+    a.priceOnRequest === b.priceOnRequest &&
+    a.price === b.price &&
+    a.salePrice === b.salePrice &&
+    a.saleStartDate === b.saleStartDate &&
+    a.saleEndDate === b.saleEndDate &&
+    a.stockStatus === b.stockStatus &&
+    a.isActive === b.isActive &&
+    a.isFeatured === b.isFeatured &&
+    a.hasPendingImage === b.hasPendingImage
+  );
+}
+
 function isEditableProductsRouteId(route: ActivatedRoute): boolean {
   return route.snapshot.paramMap.has('id');
 }
@@ -85,19 +127,28 @@ export const productFormCanDeactivateGuard: CanDeactivateFn<AdminProductFormPage
 
 @Component({
   selector: 'app-admin-product-form-page',
-  imports: [ReactiveFormsModule, RouterLink, AdminSelectComponent, AdminDatePickerComponent, DescriptionComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    AdminSelectComponent,
+    AdminDatePickerComponent,
+    DescriptionComponent,
+    DecimalInputDirective,
+  ],
   templateUrl: './admin-product-form-page.html',
   styleUrl: './admin-product-form-page.scss',
 })
 export class AdminProductFormPageComponent {
   @ViewChild('nameInput') private readonly nameInputRef?: ElementRef<HTMLInputElement>;
   @ViewChild('fileInput') private readonly fileInputRef?: ElementRef<HTMLInputElement>;
+  @ViewChild('salePriceInput') private readonly salePriceInputRef?: ElementRef<HTMLInputElement>;
 
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly formService = inject(AdminProductFormService);
   private readonly productsService = inject(AdminProductsService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly formatPrice = formatPrice;
   protected readonly stockOptions = STOCK_OPTIONS;
@@ -111,7 +162,6 @@ export class AdminProductFormPageComponent {
   protected readonly saving = signal(false);
   protected readonly conflict = signal(false);
   protected readonly nameWarning = signal<string | null>(null);
-  protected readonly toast = signal<string | null>(null);
   protected readonly categories = signal<AdminCategory[]>([]);
 
   protected readonly imageUrl = signal<string | null>(null);
@@ -131,7 +181,6 @@ export class AdminProductFormPageComponent {
 
   private updatedAt: string | null = null;
   protected returnTo = '/admin/proizvodi';
-  private toastTimer?: ReturnType<typeof setTimeout>;
   private readonly variantGroup$ = new Subject<string>();
 
   protected readonly filteredVariantGroups = computed(() => {
@@ -146,9 +195,19 @@ export class AdminProductFormPageComponent {
     if (!preview) return null;
     if (preview.priceOnRequest) return 'Kupac vidi: Pozovite za cijenu.';
     if (preview.currentPrice == null) return null;
-    if (preview.saleActive && preview.displayOldPrice != null) {
-      return `Kupac vidi: ${formatPrice(preview.currentPrice)} (ranije ${formatPrice(preview.displayOldPrice)})`;
+
+    if (preview.state === 'active' && preview.regularPrice != null) {
+      const discount = preview.discountPercent != null ? `, -${preview.discountPercent}%` : '';
+      const savings = preview.savings != null ? `, ušteda ${formatPrice(preview.savings)}` : '';
+      return `Kupac vidi: ${formatPrice(preview.currentPrice)} (ranije ${formatPrice(preview.regularPrice)}${discount}${savings})`;
     }
+
+    if (preview.state === 'upcoming' && preview.salePrice != null && preview.saleStartDate) {
+      const discount = preview.discountPercent != null ? ` (-${preview.discountPercent}%)` : '';
+      const daysPart = preview.daysUntilStart != null ? ` (${daysUntilLabel(preview.daysUntilStart)})` : '';
+      return `Trenutno kupac vidi: ${formatPrice(preview.currentPrice)}. Akcija počinje ${formatDateBs(preview.saleStartDate)}${daysPart}: ${formatPrice(preview.salePrice)}${discount}`;
+    }
+
     return `Kupac vidi: ${formatPrice(preview.currentPrice)}`;
   });
 
@@ -161,18 +220,28 @@ export class AdminProductFormPageComponent {
     variantGroup: this.fb.control(''),
     priceOnRequest: this.fb.control(false),
     priceInput: this.fb.control('', decimalInputValidator()),
-    oldPriceInput: this.fb.control('', [decimalInputValidator(), oldPriceValidator()]),
-    saleStartDate: this.fb.control(''),
-    saleEndDate: this.fb.control('', saleEndValidator()),
+    salePriceInput: this.fb.control('', [decimalInputValidator(), salePriceValidator()]),
+    saleStartDate: this.fb.control({ value: '', disabled: true }),
+    saleEndDate: this.fb.control({ value: '', disabled: true }, saleEndValidator()),
     stockStatus: this.fb.control<StockStatus>('Dostupno'),
     isActive: this.fb.control(true),
     isFeatured: this.fb.control(false),
   });
 
+  private readonly formTick = toSignal(this.form.valueChanges, { initialValue: null });
+  private readonly emptyBaseline: FormSnapshot = this.buildSnapshot(this.form.getRawValue(), false);
+  private readonly baseline = signal<FormSnapshot>(this.emptyBaseline);
+
+  protected readonly isDirty = computed(() => {
+    this.formTick();
+    const current = this.buildSnapshot(this.form.getRawValue(), this.pendingImageFile() !== null);
+    return !snapshotsEqual(current, this.baseline());
+  });
+
   protected readonly fieldLabels: Record<string, string> = {
     name: 'Naziv',
     price: 'Cijena',
-    oldPrice: 'Stara cijena',
+    salePrice: 'Akcijska cijena',
     saleStartDate: 'Početak akcije',
     saleEndDate: 'Kraj akcije',
     stockStatus: 'Status zaliha',
@@ -196,7 +265,7 @@ export class AdminProductFormPageComponent {
     this.form.controls.priceOnRequest.valueChanges.pipe(takeUntilDestroyed()).subscribe((onRequest) => {
       const controls = [
         this.form.controls.priceInput,
-        this.form.controls.oldPriceInput,
+        this.form.controls.salePriceInput,
         this.form.controls.saleStartDate,
         this.form.controls.saleEndDate,
       ];
@@ -211,7 +280,20 @@ export class AdminProductFormPageComponent {
     });
 
     this.form.controls.priceInput.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.form.controls.oldPriceInput.updateValueAndValidity({ onlySelf: true });
+      this.form.controls.salePriceInput.updateValueAndValidity({ onlySelf: true });
+    });
+
+    this.form.controls.salePriceInput.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      const hasSalePrice = parseDecimal(value) != null;
+      const dateControls = [this.form.controls.saleStartDate, this.form.controls.saleEndDate];
+      if (!hasSalePrice) {
+        dateControls.forEach((c) => {
+          c.setValue('');
+          c.disable();
+        });
+      } else if (!this.form.controls.priceOnRequest.value) {
+        dateControls.forEach((c) => c.enable());
+      }
     });
     this.form.controls.saleStartDate.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.form.controls.saleEndDate.updateValueAndValidity({ onlySelf: true });
@@ -222,7 +304,7 @@ export class AdminProductFormPageComponent {
         map(() => ({
           price: parseDecimal(this.form.controls.priceInput.value),
           priceOnRequest: this.form.controls.priceOnRequest.value,
-          oldPrice: parseDecimal(this.form.controls.oldPriceInput.value),
+          salePrice: parseDecimal(this.form.controls.salePriceInput.value),
           saleStartDate: this.form.controls.saleStartDate.value || null,
           saleEndDate: this.form.controls.saleEndDate.value || null,
         })),
@@ -269,13 +351,14 @@ export class AdminProductFormPageComponent {
   }
 
   private hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.pendingImageFile() !== null;
+    return this.isDirty();
   }
 
   private loadInitialData(): void {
     this.state.set('loading');
     this.conflict.set(false);
     this.form.markAsPristine();
+    this.baseline.set(this.emptyBaseline);
     this.pendingImageFile.set(null);
     this.imagePreviewUrl.set(null);
     this.imageClientError.set(null);
@@ -299,6 +382,7 @@ export class AdminProductFormPageComponent {
           this.updatedAt = null;
           this.imageUrl.set(null);
           this.form.markAsDirty();
+          this.baseline.set(this.emptyBaseline);
           setTimeout(() => {
             this.nameInputRef?.nativeElement.focus();
             this.nameInputRef?.nativeElement.select();
@@ -324,7 +408,7 @@ export class AdminProductFormPageComponent {
       variantGroup: product.variantGroup ?? '',
       priceOnRequest: product.priceOnRequest,
       priceInput: product.price != null ? product.price.toFixed(2).replace('.', ',') : '',
-      oldPriceInput: product.oldPrice != null ? product.oldPrice.toFixed(2).replace('.', ',') : '',
+      salePriceInput: product.salePrice != null ? product.salePrice.toFixed(2).replace('.', ',') : '',
       saleStartDate: product.saleStartDate ? product.saleStartDate.slice(0, 10) : '',
       saleEndDate: product.saleEndDate ? product.saleEndDate.slice(0, 10) : '',
       stockStatus: product.stockStatus,
@@ -332,6 +416,7 @@ export class AdminProductFormPageComponent {
       isFeatured: product.isFeatured,
     });
     this.form.markAsPristine();
+    this.baseline.set(this.buildSnapshot(this.form.getRawValue(), false));
     this.state.set('ready');
   }
 
@@ -373,12 +458,21 @@ export class AdminProductFormPageComponent {
     });
   }
 
-  protected onPriceBlur(controlName: 'priceInput' | 'oldPriceInput'): void {
-    const control = this.form.controls[controlName];
-    const value = parseDecimal(control.value);
-    if (value != null) {
-      control.setValue(value.toFixed(2).replace('.', ','));
-    }
+  protected hasSale(): boolean {
+    return !!(
+      this.form.controls.salePriceInput.value ||
+      this.form.controls.saleStartDate.value ||
+      this.form.controls.saleEndDate.value
+    );
+  }
+
+  protected removeSale(): void {
+    this.form.patchValue({ salePriceInput: '', saleStartDate: '', saleEndDate: '' });
+    this.form.controls.salePriceInput.markAsDirty();
+    this.form.controls.saleStartDate.markAsDirty();
+    this.form.controls.saleEndDate.markAsDirty();
+    this.toastService.info('Akcija uklonjena');
+    this.salePriceInputRef?.nativeElement.focus();
   }
 
   protected toggleDescriptionPreview(): void {
@@ -505,7 +599,7 @@ export class AdminProductFormPageComponent {
         this.imageUrl.set(null);
         this.updatedAt = res.updatedAt;
       },
-      error: () => this.showToast('Greška pri brisanju slike.'),
+      error: () => this.toastService.error('Greška pri brisanju slike.'),
     });
   }
 
@@ -523,6 +617,26 @@ export class AdminProductFormPageComponent {
     this.loadInitialData();
   }
 
+  private buildSnapshot(raw: ReturnType<typeof this.form.getRawValue>, hasPendingImage: boolean): FormSnapshot {
+    return {
+      name: raw.name.trim(),
+      brand: raw.brand.trim(),
+      packageSize: raw.packageSize.trim(),
+      description: raw.description.replace(/\r\n/g, '\n'),
+      categoryIds: [...raw.categoryIds].sort((a, b) => a - b).join(','),
+      variantGroup: raw.variantGroup.trim(),
+      priceOnRequest: raw.priceOnRequest,
+      price: parseDecimal(raw.priceInput),
+      salePrice: parseDecimal(raw.salePriceInput),
+      saleStartDate: raw.saleStartDate || '',
+      saleEndDate: raw.saleEndDate || '',
+      stockStatus: raw.stockStatus,
+      isActive: raw.isActive,
+      isFeatured: raw.isFeatured,
+      hasPendingImage,
+    };
+  }
+
   private buildSaveRequest(): AdminProductSaveRequest {
     const v = this.form.getRawValue();
     return {
@@ -534,7 +648,7 @@ export class AdminProductFormPageComponent {
       variantGroup: v.variantGroup.trim() || null,
       priceOnRequest: v.priceOnRequest,
       price: v.priceOnRequest ? null : parseDecimal(v.priceInput),
-      oldPrice: v.priceOnRequest ? null : parseDecimal(v.oldPriceInput),
+      salePrice: v.priceOnRequest ? null : parseDecimal(v.salePriceInput),
       saleStartDate: v.priceOnRequest ? null : v.saleStartDate || null,
       saleEndDate: v.priceOnRequest ? null : v.saleEndDate || null,
       stockStatus: v.stockStatus,
@@ -560,24 +674,27 @@ export class AdminProductFormPageComponent {
 
     const request$ = id != null ? this.formService.updateProduct(id, body) : this.formService.createProduct(body);
 
+    const successMessage = id == null ? 'Proizvod je uspješno dodan.' : 'Proizvod je uspješno ažuriran.';
+
     request$.subscribe({
       next: (res) => {
         this.saving.set(false);
         this.nameWarning.set(res.nameWarning);
         this.updatedAt = res.product.updatedAt;
         this.form.markAsPristine();
+        this.baseline.set(this.buildSnapshot(this.form.getRawValue(), false));
 
         const pending = this.pendingImageFile();
         if (pending) {
           this.formService.uploadImage(res.product.id, pending).subscribe({
             next: (event) => {
               if (event.type === HttpEventType.Response) {
-                this.showToast('Proizvod je sačuvan.');
+                this.toastService.success(successMessage);
                 this.router.navigateByUrl(this.returnTo);
               }
             },
             error: () => {
-              this.showToast('Proizvod je sačuvan, ali slika nije uspješno otpremljena. Pokušajte ponovo.');
+              this.toastService.error('Proizvod je sačuvan, ali slika nije učitana. Pokušajte ponovo.');
               this.router.navigate(['/admin/proizvodi', res.product.id, 'uredi'], {
                 queryParams: { returnTo: this.returnTo },
               });
@@ -586,21 +703,23 @@ export class AdminProductFormPageComponent {
           return;
         }
 
-        this.showToast('Proizvod je sačuvan.');
+        this.toastService.success(successMessage);
         this.router.navigateByUrl(this.returnTo);
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
         if (err.status === 409) {
           this.conflict.set(true);
+          this.toastService.error('Proizvod je u međuvremenu izmijenjen od strane nekog drugog.');
           return;
         }
         if (err.status === 400) {
           this.applyServerErrors(err.error as AdminFieldErrorsResponse);
           this.scrollToFirstError();
+          this.toastService.error('Provjerite označena polja.');
           return;
         }
-        this.showToast('Greška pri spremanju. Pokušajte ponovo.');
+        this.toastService.error('Došlo je do greške. Pokušajte ponovo.');
       },
     });
   }
@@ -611,7 +730,7 @@ export class AdminProductFormPageComponent {
       stockStatus: 'stockStatus',
       categoryIds: 'categoryIds',
       price: 'priceInput',
-      oldPrice: 'oldPriceInput',
+      salePrice: 'salePriceInput',
       saleStartDate: 'saleStartDate',
       saleEndDate: 'saleEndDate',
     };
@@ -647,26 +766,25 @@ export class AdminProductFormPageComponent {
     });
   }
 
+  private fieldInteracted(controlName: keyof typeof this.form.controls): boolean {
+    const control = this.form.controls[controlName];
+    return controlName === 'salePriceInput' ? control.touched || control.dirty : control.touched;
+  }
+
   protected fieldHasError(controlName: keyof typeof this.form.controls): boolean {
     const control = this.form.controls[controlName];
-    return control.invalid && control.touched;
+    return control.invalid && this.fieldInteracted(controlName);
   }
 
   protected fieldErrorMessage(controlName: keyof typeof this.form.controls): string | null {
     const control = this.form.controls[controlName];
-    if (!control.touched || !control.errors) return null;
+    if (!this.fieldInteracted(controlName) || !control.errors) return null;
     if (control.errors['server']) return control.errors['server'];
     if (control.errors['required']) return `${this.fieldLabels[controlName] ?? 'Polje'} je obavezno.`;
     if (control.errors['invalidDecimal']) return 'Unesite važeći iznos (najviše dvije decimale).';
-    if (control.errors['oldPriceNotGreater']) return 'Stara cijena mora biti veća od regularne cijene.';
+    if (control.errors['salePriceNotLower']) return 'Akcijska cijena mora biti niža od cijene.';
     if (control.errors['saleEndBeforeStart']) return 'Datum završetka ne može biti prije datuma početka.';
     if (control.errors['invalidDate']) return 'Unesite ispravan datum.';
     return null;
-  }
-
-  private showToast(message: string): void {
-    this.toast.set(message);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.set(null), 3500);
   }
 }

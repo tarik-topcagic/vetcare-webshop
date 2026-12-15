@@ -115,7 +115,7 @@
               [class.muted]="!cell.inCurrentMonth"
               [class.today]="cell.isToday"
               [class.selected]="cell.isSelected"
-              [class.focused]="isFocused(cell.ymd)"
+              [class.focused]="isFocused(cell.ymd) && keyboardNav()"
               [class.disabled]="cell.disabled"
               [attr.aria-disabled]="cell.disabled"
               [attr.aria-selected]="cell.isSelected"

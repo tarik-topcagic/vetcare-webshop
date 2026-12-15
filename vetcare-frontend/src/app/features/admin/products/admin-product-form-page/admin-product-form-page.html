@@ -92,7 +92,12 @@
         </section>
 
         <section class="card">
-          <h2>Cijena i akcija</h2>
+          <div class="card-head">
+            <h2>Cijena i akcija</h2>
+            @if (hasSale()) {
+              <button type="button" class="remove-sale-btn" (click)="removeSale()">Ukloni akciju</button>
+            }
+          </div>
 
           <div class="switch-row">
             <button
@@ -111,7 +116,7 @@
           <div class="field" [class.has-error]="fieldHasError('priceInput')">
             <label for="pf-price">Cijena</label>
             <div class="price-input">
-              <input id="pf-price" type="text" inputmode="decimal" formControlName="priceInput" (blur)="onPriceBlur('priceInput')">
+              <input id="pf-price" type="text" inputmode="decimal" formControlName="priceInput" appDecimalInput>
               <span class="suffix">KM</span>
             </div>
             @if (fieldErrorMessage('priceInput')) {
@@ -119,14 +124,14 @@
             }
           </div>
 
-          <div class="field" [class.has-error]="fieldHasError('oldPriceInput')">
-            <label for="pf-old-price">Stara cijena</label>
+          <div class="field" [class.has-error]="fieldHasError('salePriceInput')">
+            <label for="pf-sale-price">Akcijska cijena</label>
             <div class="price-input">
-              <input id="pf-old-price" type="text" inputmode="decimal" formControlName="oldPriceInput" (blur)="onPriceBlur('oldPriceInput')">
+              <input id="pf-sale-price" #salePriceInput type="text" inputmode="decimal" formControlName="salePriceInput" appDecimalInput>
               <span class="suffix">KM</span>
             </div>
-            @if (fieldErrorMessage('oldPriceInput')) {
-              <p class="field-error">{{ fieldErrorMessage('oldPriceInput') }}</p>
+            @if (fieldErrorMessage('salePriceInput')) {
+              <p class="field-error">{{ fieldErrorMessage('salePriceInput') }}</p>
             }
           </div>
 
@@ -338,13 +343,10 @@
         <button
           type="submit"
           class="save-btn"
-          [disabled]="saving() || (isEdit() && form.pristine && !pendingImageFile())"
+          [disabled]="saving() || form.invalid || !isDirty()"
+          [attr.aria-disabled]="saving() || form.invalid || !isDirty()"
         >{{ saving() ? 'Spremanje…' : 'Sačuvaj' }}</button>
       </div>
     </form>
   }
-}
-
-@if (toast()) {
-  <div class="toast" role="alert">{{ toast() }}</div>
 }

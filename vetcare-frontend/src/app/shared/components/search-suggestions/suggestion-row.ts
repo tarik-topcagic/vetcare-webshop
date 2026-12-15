@@ -3,6 +3,9 @@ export interface SuggestionRow {
   id: string;
   title: string;
   subtitle?: string;
+  subtitleIsPrice?: boolean;
+  oldPrice?: string;
+  discountPercent?: number | null;
   thumbnail?: string | null;
   icon?: boolean;
   routerLink?: string[];

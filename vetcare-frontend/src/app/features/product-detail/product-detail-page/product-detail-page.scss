@@ -158,6 +158,38 @@ h1 {
   margin-bottom: 18px;
 }
 
+.price-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.savings-line {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sale-price-compact);
+}
+
+.deadline-line {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.urgency-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--sale);
+  background: rgba(168, 67, 44, 0.1);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
 .price {
   font-family: 'Fraunces', serif;
   font-weight: 600;
@@ -166,7 +198,7 @@ h1 {
   margin-right: 10px;
 
   &.sale {
-    color: var(--sale);
+    color: var(--sale-price);
   }
 
   &.on-request {

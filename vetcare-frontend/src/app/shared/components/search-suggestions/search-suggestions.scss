@@ -145,6 +145,17 @@ li.active .sg-history-main {
   white-space: nowrap;
 }
 
+.sg-old-price {
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+
+.sg-price-sale {
+  color: var(--sale-price-compact);
+  font-weight: 600;
+}
+
+
 .sg-chevron {
   flex: none;
   width: 18px;

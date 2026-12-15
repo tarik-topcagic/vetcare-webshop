@@ -117,12 +117,31 @@
             <p class="price on-request">Na upit</p>
             <p class="call-us">Pozovite za cijenu: <a [href]="phoneHref">{{ phoneDisplay }}</a></p>
           } @else {
-            @if (product()!.oldPrice != null) {
-              <span class="old-price">{{ formatPrice(product()!.oldPrice!) }}</span>
+            @if (product()!.discountPercent != null) {
+              <app-discount-badge size="lg" [inline]="true" [percent]="product()!.discountPercent!" />
             }
-            <span class="price" [class.sale]="product()!.oldPrice != null">
-              {{ formatPrice(product()!.price!) }}
-            </span>
+            <div class="price-line">
+              @if (product()!.oldPrice != null) {
+                <del class="old-price"><span class="visually-hidden">Stara cijena </span>{{ formatPrice(product()!.oldPrice!) }}</del>
+              }
+              <span class="price" [class.sale]="product()!.oldPrice != null">
+                @if (product()!.oldPrice != null) {
+                  <span class="visually-hidden">Nova cijena </span>
+                }
+                {{ formatPrice(product()!.price!) }}
+              </span>
+            </div>
+            @if (savingsLabel()) {
+              <p class="savings-line">{{ savingsLabel() }}</p>
+            }
+            @if (deadlineLabel()) {
+              <p class="deadline-line">
+                {{ deadlineLabel() }}
+                @if (urgencyLabel()) {
+                  <span class="urgency-pill">{{ urgencyLabel() }}</span>
+                }
+              </p>
+            }
           }
         </div>
 

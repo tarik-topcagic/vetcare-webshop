@@ -1,19 +1,24 @@
 <a class="card-link" [routerLink]="['/proizvodi', product.slug]">
-  <span class="photo">
-    @if (product.mainImageUrl) {
-      <img
-        [src]="product.mainImageUrl"
-        [alt]="product.name"
-        width="300"
-        height="300"
-        [attr.loading]="imgPriority ? 'eager' : 'lazy'"
-        [attr.fetchpriority]="imgPriority ? 'high' : null"
-      >
-    } @else {
-      <span class="no-image" aria-hidden="true"></span>
-    }
-    @if (isUnavailable) {
-      <span class="stock-flag">Nedostupno</span>
+  <span class="photo-frame">
+    <span class="photo">
+      @if (product.mainImageUrl) {
+        <img
+          [src]="product.mainImageUrl"
+          [alt]="product.name"
+          width="300"
+          height="300"
+          [attr.loading]="imgPriority ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="imgPriority ? 'high' : null"
+        >
+      } @else {
+        <span class="no-image" aria-hidden="true"></span>
+      }
+      @if (product.discountPercent == null && isUnavailable) {
+        <span class="stock-flag">Nedostupno</span>
+      }
+    </span>
+    @if (product.discountPercent != null) {
+      <app-discount-badge size="md" [percent]="product.discountPercent" />
     }
   </span>
 
@@ -37,9 +42,14 @@
       <span class="price on-request">Pozovite za cijenu</span>
     } @else {
       @if (product.oldPrice != null) {
-        <span class="old-price">{{ formatPrice(product.oldPrice) }}</span>
+        <del class="old-price"><span class="visually-hidden">Stara cijena </span>{{ formatPrice(product.oldPrice) }}</del>
       }
-      <span class="price" [class.sale]="product.oldPrice != null">{{ formatPrice(product.price!) }}</span>
+      <span class="price" [class.sale]="product.oldPrice != null">
+        @if (product.oldPrice != null) {
+          <span class="visually-hidden">Nova cijena </span>
+        }
+        {{ formatPrice(product.price!) }}
+      </span>
     }
   </span>
 </a>

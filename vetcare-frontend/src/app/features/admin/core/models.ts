@@ -3,6 +3,7 @@ import { StockStatus } from '../../../core/models/product';
 export interface AdminDashboardCounts {
   activeProducts: number;
   onSale: number;
+  upcomingSales: number;
   unavailable: number;
   priceOnRequest: number;
   needsAttention: number;
@@ -46,6 +47,8 @@ export type AdminProductStatus =
 
 export type AdminProductSort = 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest' | 'updated';
 
+export type AdminSaleState = 'none' | 'active' | 'upcoming';
+
 export interface AdminProductListItem {
   id: number;
   name: string;
@@ -53,8 +56,12 @@ export interface AdminProductListItem {
   thumbnailUrl: string | null;
   price: number | null;
   effectivePrice: number | null;
-  oldPrice: number | null;
-  saleActive: boolean;
+  salePrice: number | null;
+  saleState: AdminSaleState;
+  discountPercent: number | null;
+  saleEndsOn: string | null;
+  saleStartsOn: string | null;
+  daysUntilStart: number | null;
   priceOnRequest: boolean;
   stockStatus: StockStatus;
   isActive: boolean;
@@ -105,7 +112,7 @@ export interface AdminProductDetail {
   variantGroup: string | null;
   price: number | null;
   priceOnRequest: boolean;
-  oldPrice: number | null;
+  salePrice: number | null;
   saleStartDate: string | null;
   saleEndDate: string | null;
   stockStatus: StockStatus;
@@ -124,7 +131,7 @@ export interface AdminProductSaveRequest {
   variantGroup: string | null;
   price: number | null;
   priceOnRequest: boolean;
-  oldPrice: number | null;
+  salePrice: number | null;
   saleStartDate: string | null;
   saleEndDate: string | null;
   stockStatus: StockStatus;
@@ -161,14 +168,20 @@ export interface AdminVariantGroupMember {
 export interface AdminPricingPreviewRequest {
   price: number | null;
   priceOnRequest: boolean;
-  oldPrice: number | null;
+  salePrice: number | null;
   saleStartDate: string | null;
   saleEndDate: string | null;
 }
 
 export interface AdminPricingPreview {
+  state: AdminSaleState;
   currentPrice: number | null;
-  displayOldPrice: number | null;
-  saleActive: boolean;
+  regularPrice: number | null;
+  salePrice: number | null;
+  discountPercent: number | null;
+  savings: number | null;
+  saleStartDate: string | null;
+  saleEndDate: string | null;
+  daysUntilStart: number | null;
   priceOnRequest: boolean;
 }

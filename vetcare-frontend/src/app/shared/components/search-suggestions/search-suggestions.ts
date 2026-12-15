@@ -1,6 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, Output, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { DiscountBadgeComponent } from '../discount-badge/discount-badge';
 import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { ProductListItem } from '../../../core/models/product';
 import { SearchService } from '../../../core/services/search.service';
@@ -16,9 +17,14 @@ function productSubtitle(p: ProductListItem): string {
   return p.price != null ? formatPrice(p.price) : '';
 }
 
+function productSubtitleIsPrice(p: ProductListItem): boolean {
+  const parts = [p.brand, p.packageSize].filter((v): v is string => !!v);
+  return parts.length === 0 && !p.priceOnRequest && p.price != null;
+}
+
 @Component({
   selector: 'app-search-suggestions',
-  imports: [RouterLink],
+  imports: [RouterLink, DiscountBadgeComponent],
   templateUrl: './search-suggestions.html',
   styleUrl: './search-suggestions.scss',
 })
@@ -103,6 +109,9 @@ export class SearchSuggestionsComponent {
                 id: `p-${p.id}`,
                 title: p.name,
                 subtitle: productSubtitle(p),
+                subtitleIsPrice: productSubtitleIsPrice(p),
+                oldPrice: p.oldPrice != null ? formatPrice(p.oldPrice) : undefined,
+                discountPercent: p.discountPercent,
                 thumbnail: p.mainImageUrl,
                 routerLink: ['/proizvodi', p.slug],
               })),

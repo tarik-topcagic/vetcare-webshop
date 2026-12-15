@@ -161,10 +161,6 @@ namespace VetCare.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<decimal?>("OldPrice")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("numeric(10,2)");
-
                     b.Property<string>("OlxAdId")
                         .HasColumnType("text");
 
@@ -180,6 +176,10 @@ namespace VetCare.Api.Migrations
 
                     b.Property<DateTime?>("SaleEndDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("SalePrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
 
                     b.Property<DateTime?>("SaleStartDate")
                         .HasColumnType("timestamp with time zone");

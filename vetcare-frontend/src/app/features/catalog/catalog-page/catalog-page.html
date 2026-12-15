@@ -8,9 +8,25 @@
   <div class="catalog-head">
     <h1>{{ pageTitle() }}</h1>
 
+    @if (saleMode) {
+      <p class="catalog-subtitle">Pregledajte sve proizvode trenutno na akciji.</p>
+    }
+
     <div class="catalog-subhead">
       @if (result() && !loading()) {
         <p class="result-count">{{ result()!.totalCount }} proizvoda</p>
+      }
+
+      @if (!saleMode) {
+        <button
+          type="button"
+          class="akcija-chip"
+          [class.active]="currentAkcija()"
+          [attr.aria-pressed]="currentAkcija()"
+          (click)="toggleAkcija()"
+        >
+          Samo akcije
+        </button>
       }
 
       <div class="sort-field">
@@ -44,7 +60,12 @@
   } @else if (errored()) {
     <p class="state-message">Greška pri učitavanju proizvoda. Pokušajte ponovo.</p>
   } @else if (result() && result()!.items.length === 0) {
-    <p class="state-message">Nema proizvoda.</p>
+    <div class="state-message">
+      <p>{{ emptyStateMessage() }}</p>
+      @if (isSaleFiltered()) {
+        <a class="state-cta" routerLink="/proizvodi">Pogledaj sve proizvode</a>
+      }
+    </div>
   } @else if (result()) {
     <ul class="product-grid">
       @for (product of result()!.items; track product.id; let i = $index) {

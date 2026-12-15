@@ -22,6 +22,7 @@ export class ProductService {
     if (params.maxPrice != null) httpParams = httpParams.set('maxPrice', params.maxPrice);
     if (params.sort) httpParams = httpParams.set('sort', params.sort);
     if (params.featured) httpParams = httpParams.set('featured', 'true');
+    if (params.onSale) httpParams = httpParams.set('onSale', 'true');
     if (params.page != null) httpParams = httpParams.set('page', params.page);
     if (params.pageSize != null) httpParams = httpParams.set('pageSize', params.pageSize);
 

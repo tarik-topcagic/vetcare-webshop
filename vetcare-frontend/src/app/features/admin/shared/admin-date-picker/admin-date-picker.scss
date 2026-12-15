@@ -224,7 +224,7 @@
   }
 
   &.selected.today {
-    box-shadow: inset 0 0 0 1.5px var(--gold-300);
+    box-shadow: none;
   }
 
   &.disabled {

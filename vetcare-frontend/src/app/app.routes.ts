@@ -18,6 +18,13 @@ export const routes: Routes = [
         title: 'Proizvodi – VetCare',
       },
       {
+        path: 'akcije',
+        loadComponent: () =>
+          import('./features/catalog/catalog-page/catalog-page').then((m) => m.CatalogPageComponent),
+        data: { saleMode: true },
+        title: 'Akcije – VetCare',
+      },
+      {
         path: 'proizvodi/:slug',
         component: ProductDetailPageComponent,
       },

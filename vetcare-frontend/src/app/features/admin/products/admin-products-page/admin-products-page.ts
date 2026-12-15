@@ -3,10 +3,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 import { StockStatus } from '../../../../core/models/product';
+import { daysUntilLabel } from '../../../../shared/utils/days-until-label';
+import { formatDateBsCompact } from '../../../../shared/utils/format-date-bs';
 import { formatPrice } from '../../../../shared/utils/format-price';
 import { AdminProductsService } from '../../core/admin-products.service';
 import { AdminSelectComponent, AdminSelectOption } from '../../shared/admin-select/admin-select';
 import { STOCK_OPTIONS } from '../../shared/admin-select/stock-options';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 import {
   AdminCategory,
   AdminProductListItem,
@@ -55,6 +58,7 @@ export class AdminProductsPageComponent implements AfterViewInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly productsService = inject(AdminProductsService);
+  private readonly toastService = inject(ToastService);
 
   protected readonly statusChips = STATUS_CHIPS;
   protected readonly sortOptions = SORT_OPTIONS;
@@ -66,7 +70,6 @@ export class AdminProductsPageComponent implements AfterViewInit {
   protected readonly result = signal<AdminProductsResult | null>(null);
   protected readonly categories = signal<AdminCategory[]>([]);
   protected readonly pendingIds = signal<ReadonlySet<number>>(new Set());
-  protected readonly toast = signal<string | null>(null);
 
   protected readonly searchInput = signal('');
   protected readonly currentCategory = signal('');
@@ -98,7 +101,6 @@ export class AdminProductsPageComponent implements AfterViewInit {
   });
 
   private readonly search$ = new Subject<string>();
-  private toastTimer?: ReturnType<typeof setTimeout>;
   private chipDragging = false;
   private chipDragMoved = false;
   private chipDragStartX = 0;
@@ -274,6 +276,19 @@ export class AdminProductsPageComponent implements AfterViewInit {
     return !!(this.searchInput() || this.currentCategory() || this.currentStatus() !== 'all');
   }
 
+  protected saleBadgeText(item: AdminProductListItem): string {
+    let text = 'Akcija';
+    if (item.discountPercent != null) text += ` -${item.discountPercent}%`;
+    if (item.saleEndsOn) text += ` do ${formatDateBsCompact(item.saleEndsOn)}`;
+    return text;
+  }
+
+  protected upcomingBadgeText(item: AdminProductListItem): string {
+    const days = item.daysUntilStart != null ? daysUntilLabel(item.daysUntilStart) : '';
+    const date = item.saleStartsOn ? ` (${formatDateBsCompact(item.saleStartsOn)})` : '';
+    return `Akcija počinje ${days}${date}`;
+  }
+
   protected statusCount(status: AdminProductStatus): number | null {
     const counts = this.result()?.statusCounts;
     return counts ? counts[status] ?? null : null;
@@ -314,7 +329,7 @@ export class AdminProductsPageComponent implements AfterViewInit {
       error: () => {
         this.updateItem(id, rollback);
         this.setPending(id, false);
-        this.showToast('Greška pri izmjeni. Pokušajte ponovo.');
+        this.toastService.error('Greška pri izmjeni. Pokušajte ponovo.');
       },
     });
   }
@@ -339,12 +354,6 @@ export class AdminProductsPageComponent implements AfterViewInit {
       }
       return next;
     });
-  }
-
-  private showToast(message: string): void {
-    this.toast.set(message);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.toast.set(null), 3000);
   }
 
   private syncStateFromParams(params: ParamMap): void {

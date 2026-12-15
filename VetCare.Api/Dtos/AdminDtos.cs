@@ -5,6 +5,7 @@ public record LoginRequest(string Password);
 public record AdminDashboardCountsDto(
     int ActiveProducts,
     int OnSale,
+    int UpcomingSales,
     int Unavailable,
     int PriceOnRequest,
     int NeedsAttention);

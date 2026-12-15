@@ -8,7 +8,6 @@
   background: var(--cream-50);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  overflow: hidden;
   transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
 
   &:hover {
@@ -24,13 +23,18 @@
   padding: 10px 12px 12px;
 }
 
+.photo-frame {
+  display: block;
+  position: relative;
+  margin-bottom: 10px;
+}
+
 .photo {
   display: block;
   position: relative;
   width: 100%;
   aspect-ratio: #{t.$photo-ratio};
   border-radius: max(0px, calc(var(--radius-control) - 10px));
-  margin-bottom: 10px;
   overflow: hidden;
   background: var(--cream-100);
 
@@ -161,7 +165,7 @@
   font-variant-numeric: lining-nums tabular-nums;
 
   &.sale {
-    color: var(--sale);
+    color: var(--sale-price-compact);
   }
 
   &.on-request {
@@ -186,6 +190,7 @@
   margin-top: auto;
   min-height: t.$btn-min-height;
   border-top: 1px solid var(--line);
+  border-radius: 0 0 calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -209,7 +214,7 @@
     padding: 10px 10px 12px;
   }
 
-  .photo {
+  .photo-frame {
     margin-bottom: 8px;
   }
 

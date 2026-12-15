@@ -2,9 +2,11 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.Memory;
 using SixLabors.ImageSharp.Processing;
 using VetCare.Api.Data;
 using VetCare.Api.Dtos;
@@ -17,37 +19,13 @@ public static class AdminProductFormEndpoints
 {
     private const long MaxImageBytes = 8 * 1024 * 1024;
     private const int MaxImageDimension = 800;
+    private const int MaxDecodeDimension = 6000;
     private const int ImageQuality = 80;
 
-    private static readonly TimeZoneInfo StoreTimeZone = ResolveStoreTimeZone();
-
-    private static TimeZoneInfo ResolveStoreTimeZone()
-    {
-        try
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById("Europe/Sarajevo");
-        }
-        catch (Exception primary) when (primary is TimeZoneNotFoundException or InvalidTimeZoneException)
-        {
-            try
-            {
-                return TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
-            }
-            catch (Exception fallback) when (fallback is TimeZoneNotFoundException or InvalidTimeZoneException)
-            {
-                throw new InvalidOperationException(
-                    "Vremenska zona 'Europe/Sarajevo' nije dostupna na ovom serveru, a ni zamjenska " +
-                    "'Central European Standard Time'. Na Linuxu instalirajte paket tzdata; provjerite da " +
-                    "globalizacija nije postavljena na invariant način rada.",
-                    fallback);
-            }
-        }
-    }
+    private static readonly DecoderOptions UploadDecoderOptions = new() { MaxFrames = 1 };
 
     public static void MapAdminProductFormEndpoints(this IEndpointRouteBuilder app)
     {
-        _ = StoreTimeZone;
-
         var group = app.MapGroup("/api/admin").RequireAuthorization();
 
         group.MapGet("/products/{id:int}", GetProductDetail);
@@ -154,9 +132,9 @@ public static class AdminProductFormEndpoints
                 AddError(errors, "price", "Cijena mora biti prazna kada je uključeno \"Na upit\".");
             }
 
-            if (req.OldPrice is not null)
+            if (req.SalePrice is not null)
             {
-                AddError(errors, "oldPrice", "Stara cijena mora biti prazna kada je uključeno \"Na upit\".");
+                AddError(errors, "salePrice", "Akcijska cijena mora biti prazna kada je uključeno \"Na upit\".");
             }
 
             if (req.SaleStartDate is not null || req.SaleEndDate is not null)
@@ -183,16 +161,16 @@ public static class AdminProductFormEndpoints
                 }
             }
 
-            if (req.OldPrice is not null)
+            if (req.SalePrice is not null)
             {
-                if (decimal.Round(req.OldPrice.Value, 2) != req.OldPrice.Value)
+                if (decimal.Round(req.SalePrice.Value, 2) != req.SalePrice.Value)
                 {
-                    AddError(errors, "oldPrice", "Stara cijena može imati najviše dvije decimale.");
+                    AddError(errors, "salePrice", "Akcijska cijena može imati najviše dvije decimale.");
                 }
 
-                if (req.Price is not null && req.OldPrice <= req.Price)
+                if (req.Price is not null && req.SalePrice >= req.Price)
                 {
-                    AddError(errors, "oldPrice", "Stara cijena mora biti veća od regularne cijene.");
+                    AddError(errors, "salePrice", "Akcijska cijena mora biti niža od cijene.");
                 }
             }
 
@@ -216,7 +194,7 @@ public static class AdminProductFormEndpoints
         string? VariantGroup,
         decimal? Price,
         bool PriceOnRequest,
-        decimal? OldPrice,
+        decimal? SalePrice,
         DateTime? SaleStartDate,
         DateTime? SaleEndDate,
         string StockStatus,
@@ -241,7 +219,7 @@ public static class AdminProductFormEndpoints
                 p.VariantGroup,
                 p.Price,
                 p.PriceOnRequest,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.StockStatus,
@@ -264,36 +242,14 @@ public static class AdminProductFormEndpoints
             row.VariantGroup,
             row.Price,
             row.PriceOnRequest,
-            row.OldPrice,
-            FromUtcToLocalDate(row.SaleStartDate),
-            FromUtcToLocalDate(row.SaleEndDate),
+            row.SalePrice,
+            SaleDateHelper.ToLocalDateString(row.SaleStartDate),
+            SaleDateHelper.ToLocalDateString(row.SaleEndDate),
             row.StockStatus,
             row.IsActive,
             row.IsFeatured,
             row.ImageUrl,
             row.UpdatedAt);
-    }
-
-    private static DateTime? ToSaleStartUtc(DateTime? dateOnly)
-    {
-        if (dateOnly is null) return null;
-        var localMidnight = DateTime.SpecifyKind(dateOnly.Value.Date, DateTimeKind.Unspecified);
-        return TimeZoneInfo.ConvertTimeToUtc(localMidnight, StoreTimeZone);
-    }
-
-    private static DateTime? ToSaleEndUtc(DateTime? dateOnly)
-    {
-        if (dateOnly is null) return null;
-        var localEndOfDay = DateTime.SpecifyKind(dateOnly.Value.Date.AddDays(1).AddTicks(-1), DateTimeKind.Unspecified);
-        return TimeZoneInfo.ConvertTimeToUtc(localEndOfDay, StoreTimeZone);
-    }
-
-    private static string? FromUtcToLocalDate(DateTime? utcInstant)
-    {
-        if (utcInstant is null) return null;
-        var utc = DateTime.SpecifyKind(utcInstant.Value, DateTimeKind.Utc);
-        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, StoreTimeZone);
-        return local.ToString("yyyy-MM-dd");
     }
 
     private static void ApplyToProduct(Product product, AdminProductSaveRequest req, string trimmedName)
@@ -305,9 +261,9 @@ public static class AdminProductFormEndpoints
         product.VariantGroup = NullIfBlank(req.VariantGroup);
         product.Price = req.PriceOnRequest ? null : req.Price;
         product.PriceOnRequest = req.PriceOnRequest;
-        product.OldPrice = req.PriceOnRequest ? null : req.OldPrice;
-        product.SaleStartDate = req.PriceOnRequest ? null : ToSaleStartUtc(req.SaleStartDate);
-        product.SaleEndDate = req.PriceOnRequest ? null : ToSaleEndUtc(req.SaleEndDate);
+        product.SalePrice = req.PriceOnRequest ? null : req.SalePrice;
+        product.SaleStartDate = req.PriceOnRequest ? null : SaleDateHelper.ToSaleStartUtc(req.SaleStartDate);
+        product.SaleEndDate = req.PriceOnRequest ? null : SaleDateHelper.ToSaleEndUtc(req.SaleEndDate);
         product.StockStatus = req.StockStatus;
         product.IsActive = req.IsActive;
         product.IsFeatured = req.IsFeatured;
@@ -437,12 +393,19 @@ public static class AdminProductFormEndpoints
         try
         {
             var format = Image.DetectFormat(buffer);
-            using var image = Image.Load(buffer);
 
             if (format is not JpegFormat && format is not PngFormat && format is not WebpFormat)
             {
                 return Results.BadRequest(new { error = "Fajl nije važeća slika (JPEG, PNG ili WebP)." });
             }
+
+            var info = Image.Identify(buffer);
+            if (info.Width > MaxDecodeDimension || info.Height > MaxDecodeDimension)
+            {
+                return Results.BadRequest(new { error = "Slika ima prevelike dimenzije." });
+            }
+
+            using var image = Image.Load(UploadDecoderOptions, buffer);
 
             image.Mutate(x => x.AutoOrient());
             image.Metadata.ExifProfile = null;
@@ -468,6 +431,10 @@ public static class AdminProductFormEndpoints
         catch (InvalidImageContentException)
         {
             return Results.BadRequest(new { error = "Fajl nije važeća slika (JPEG, PNG ili WebP)." });
+        }
+        catch (InvalidMemoryOperationException)
+        {
+            return Results.BadRequest(new { error = "Slika ima prevelike dimenzije." });
         }
 
         var hash = Convert.ToHexString(SHA256.HashData(webpBytes)).ToLowerInvariant()[..16];
@@ -586,12 +553,25 @@ public static class AdminProductFormEndpoints
     private static IResult PricingPreview(AdminPricingPreviewRequest req, ISalePricingService pricing)
     {
         var now = DateTime.UtcNow;
-        var saleStart = ToSaleStartUtc(req.SaleStartDate);
-        var saleEnd = ToSaleEndUtc(req.SaleEndDate);
-        var currentPrice = pricing.GetCurrentPrice(req.Price, req.PriceOnRequest);
-        var displayOldPrice = pricing.GetDisplayOldPrice(req.Price, req.OldPrice, saleStart, saleEnd, now);
-        var saleActive = pricing.IsSaleActive(req.Price, req.OldPrice, saleStart, saleEnd, now);
+        var saleStart = SaleDateHelper.ToSaleStartUtc(req.SaleStartDate);
+        var saleEnd = SaleDateHelper.ToSaleEndUtc(req.SaleEndDate);
 
-        return Results.Ok(new AdminPricingPreviewDto(currentPrice, displayOldPrice, saleActive, req.PriceOnRequest));
+        var state = pricing.GetSaleState(req.Price, req.PriceOnRequest, req.SalePrice, saleStart, saleEnd, now);
+        var currentPrice = pricing.GetEffectivePrice(req.Price, req.PriceOnRequest, req.SalePrice, saleStart, saleEnd, now);
+        var discountPercent = state == SaleState.None ? null : pricing.GetDiscountPercent(req.Price, req.SalePrice);
+        var savings = state == SaleState.None ? null : pricing.GetSavings(req.Price, req.SalePrice);
+        var daysUntilStart = state == SaleState.Upcoming ? SaleDateHelper.DaysUntil(saleStart, now) : null;
+
+        return Results.Ok(new AdminPricingPreviewDto(
+            state.ToString().ToLowerInvariant(),
+            currentPrice,
+            req.PriceOnRequest ? null : req.Price,
+            req.SalePrice,
+            discountPercent,
+            savings,
+            state == SaleState.None ? null : SaleDateHelper.ToLocalDateString(saleStart),
+            state == SaleState.Active ? SaleDateHelper.ToLocalDateString(saleEnd) : null,
+            daysUntilStart,
+            req.PriceOnRequest));
     }
 }

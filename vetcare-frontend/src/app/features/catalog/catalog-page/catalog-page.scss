@@ -37,6 +37,12 @@ h1 {
   margin-bottom: 10px;
 }
 
+.catalog-subtitle {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
 .catalog-subhead {
   display: flex;
   flex-wrap: wrap;
@@ -47,6 +53,27 @@ h1 {
 .result-count {
   font-size: 13px;
   color: var(--ink-soft);
+}
+
+.akcija-chip {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--forest-700);
+  background: var(--cream-100);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+
+  &:hover {
+    border-color: var(--sale);
+  }
+
+  &.active {
+    background: var(--sale);
+    border-color: var(--sale);
+    color: #fff;
+  }
 }
 
 .sort-field {
@@ -188,6 +215,17 @@ h1 {
   text-align: center;
   color: var(--ink-soft);
   font-size: 15px;
+}
+
+.state-cta {
+  display: inline-block;
+  margin-top: 14px;
+  font-weight: 700;
+  color: var(--gold-700);
+
+  &:hover {
+    color: var(--gold-600);
+  }
 }
 
 .pagination {

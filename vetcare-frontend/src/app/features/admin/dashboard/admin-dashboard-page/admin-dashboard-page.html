@@ -34,6 +34,9 @@
         <div class="stat-text">
           <span class="stat-number">{{ d.counts.onSale }}</span>
           <span class="stat-label">Na akciji</span>
+          @if (d.counts.upcomingSales > 0) {
+            <span class="stat-sublabel">+ {{ d.counts.upcomingSales }} najavljene</span>
+          }
         </div>
       </a>
 

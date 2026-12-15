@@ -23,7 +23,7 @@ public static class ProductEndpoints
         string Slug,
         decimal? Price,
         bool PriceOnRequest,
-        decimal? OldPrice,
+        decimal? SalePrice,
         DateTime? SaleStartDate,
         DateTime? SaleEndDate,
         string? PackageSize,
@@ -33,12 +33,34 @@ public static class ProductEndpoints
         string? MainImageUrl,
         List<string> CategorySlugs);
 
+    private sealed record VariantRow(
+        string Name,
+        string Slug,
+        string? PackageSize,
+        decimal? Price,
+        bool PriceOnRequest,
+        decimal? SalePrice,
+        DateTime? SaleStartDate,
+        DateTime? SaleEndDate,
+        string StockStatus);
+
     public static void MapProductEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/products", GetProducts);
         app.MapGet("/api/products/{slug}", GetProductBySlug);
         app.MapGet("/api/products/{slug}/related", GetRelatedProducts);
         app.MapGet("/api/categories", GetCategories);
+    }
+
+    private static (int? DiscountPercent, string? SaleEndsOn, int? SaleDaysLeft, decimal? Savings) ComputeSaleFields(
+        decimal? price, decimal? salePrice, DateTime? saleStart, DateTime? saleEnd, DateTime now, ISalePricingService pricing)
+    {
+        var active = pricing.IsSaleActive(price, salePrice, saleStart, saleEnd, now);
+        return (
+            active ? pricing.GetDiscountPercent(price, salePrice) : null,
+            active ? SaleDateHelper.ToLocalDateString(saleEnd) : null,
+            active ? SaleDateHelper.DaysLeft(saleEnd, now) : null,
+            active ? pricing.GetSavings(price, salePrice) : null);
     }
 
     private static async Task<IResult> GetProducts(
@@ -50,6 +72,7 @@ public static class ProductEndpoints
         decimal? maxPrice,
         string? sort,
         bool featured = false,
+        bool onSale = false,
         int page = 1,
         int pageSize = DefaultPageSize)
     {
@@ -100,28 +123,45 @@ public static class ProductEndpoints
             query = query.Where(p => p.IsFeatured);
         }
 
+        if (onSale)
+        {
+            query = query.Where(pricing.IsSaleActiveExpression(now));
+        }
+
         if (minPrice is not null)
         {
-            query = query.Where(p => p.Price >= minPrice);
+            query = query.Where(pricing.EffectivePriceAtLeastExpression(minPrice.Value, now));
         }
 
         if (maxPrice is not null)
         {
-            query = query.Where(p => p.Price <= maxPrice);
+            query = query.Where(pricing.EffectivePriceAtMostExpression(maxPrice.Value, now));
         }
 
         var totalCount = await query.CountAsync();
 
-        var ordered = query.OrderBy(p => p.StockStatus == Models.StockStatus.Nedostupno ? 1 : 0);
-
-        ordered = (sort?.Trim().ToLowerInvariant()) switch
+        var normalizedSort = sort?.Trim().ToLowerInvariant();
+        IOrderedQueryable<Models.Product> ordered;
+        if (normalizedSort == "preporuceno")
         {
-            "name" => ordered.ThenBy(p => p.Name),
-            "name-desc" => ordered.ThenByDescending(p => p.Name),
-            "price-asc" => ordered.ThenBy(p => p.Price),
-            "price-desc" => ordered.ThenByDescending(p => p.Price),
-            _ => ordered.ThenByDescending(p => p.CreatedAt),
-        };
+            ordered = query
+                .OrderBy(pricing.RecommendedRankExpression(now))
+                .ThenByDescending(pricing.RecommendedDiscountExpression(now))
+                .ThenBy(p => p.Name);
+        }
+        else
+        {
+            ordered = query.OrderBy(p => p.StockStatus == Models.StockStatus.Nedostupno ? 1 : 0);
+            ordered = normalizedSort switch
+            {
+                "name" => ordered.ThenBy(p => p.Name),
+                "name-desc" => ordered.ThenByDescending(p => p.Name),
+                "price-asc" => ordered.ThenBy(pricing.EffectivePriceExpression(now)),
+                "price-desc" => ordered.ThenByDescending(pricing.EffectivePriceExpression(now)),
+                "discount-desc" => ordered.ThenByDescending(pricing.DiscountFractionExpression(now)).ThenBy(p => p.Name),
+                _ => ordered.ThenByDescending(p => p.CreatedAt),
+            };
+        }
 
         var rows = await ordered
             .Skip((page - 1) * pageSize)
@@ -132,7 +172,7 @@ public static class ProductEndpoints
                 p.Slug,
                 p.Price,
                 p.PriceOnRequest,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.PackageSize,
@@ -143,19 +183,27 @@ public static class ProductEndpoints
                 p.ProductCategories.Select(pc => pc.Category.Slug).ToList()))
             .ToListAsync();
 
-        var items = rows.Select(r => new ProductListItemDto(
-            r.Id,
-            r.Name,
-            r.Slug,
-            pricing.GetCurrentPrice(r.Price, r.PriceOnRequest),
-            r.PriceOnRequest,
-            pricing.GetDisplayOldPrice(r.Price, r.OldPrice, r.SaleStartDate, r.SaleEndDate, now),
-            r.PackageSize,
-            r.Brand,
-            r.StockStatus,
-            r.VariantGroup,
-            r.MainImageUrl,
-            r.CategorySlugs)).ToList();
+        var items = rows.Select(r =>
+        {
+            var sale = ComputeSaleFields(r.Price, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now, pricing);
+            return new ProductListItemDto(
+                r.Id,
+                r.Name,
+                r.Slug,
+                pricing.GetEffectivePrice(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
+                r.PriceOnRequest,
+                pricing.GetDisplayOldPrice(r.Price, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
+                sale.DiscountPercent,
+                sale.SaleEndsOn,
+                sale.SaleDaysLeft,
+                sale.Savings,
+                r.PackageSize,
+                r.Brand,
+                r.StockStatus,
+                r.VariantGroup,
+                r.MainImageUrl,
+                r.CategorySlugs);
+        }).ToList();
 
         return Results.Ok(new PagedResult<ProductListItemDto>(items, totalCount, page, pageSize));
     }
@@ -174,7 +222,7 @@ public static class ProductEndpoints
                 p.Slug,
                 p.Price,
                 p.PriceOnRequest,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.Description,
@@ -195,25 +243,44 @@ public static class ProductEndpoints
         var variants = new List<ProductVariantDto>();
         if (row.VariantGroup is not null)
         {
-            variants = await db.Products
+            var variantRows = await db.Products
                 .AsNoTracking()
                 .Where(p => p.VariantGroup == row.VariantGroup && p.Id != row.Id && p.IsActive)
-                .Select(p => new ProductVariantDto(
+                .Select(p => new VariantRow(
                     p.Name,
                     p.Slug,
                     p.PackageSize,
-                    pricing.GetCurrentPrice(p.Price, p.PriceOnRequest),
+                    p.Price,
+                    p.PriceOnRequest,
+                    p.SalePrice,
+                    p.SaleStartDate,
+                    p.SaleEndDate,
                     p.StockStatus))
                 .ToListAsync();
+
+            variants = variantRows
+                .Select(v => new ProductVariantDto(
+                    v.Name,
+                    v.Slug,
+                    v.PackageSize,
+                    pricing.GetEffectivePrice(v.Price, v.PriceOnRequest, v.SalePrice, v.SaleStartDate, v.SaleEndDate, now),
+                    v.StockStatus))
+                .ToList();
         }
+
+        var detailSale = ComputeSaleFields(row.Price, row.SalePrice, row.SaleStartDate, row.SaleEndDate, now, pricing);
 
         var dto = new ProductDetailDto(
             row.Id,
             row.Name,
             row.Slug,
-            pricing.GetCurrentPrice(row.Price, row.PriceOnRequest),
+            pricing.GetEffectivePrice(row.Price, row.PriceOnRequest, row.SalePrice, row.SaleStartDate, row.SaleEndDate, now),
             row.PriceOnRequest,
-            pricing.GetDisplayOldPrice(row.Price, row.OldPrice, row.SaleStartDate, row.SaleEndDate, now),
+            pricing.GetDisplayOldPrice(row.Price, row.SalePrice, row.SaleStartDate, row.SaleEndDate, now),
+            detailSale.DiscountPercent,
+            detailSale.SaleEndsOn,
+            detailSale.SaleDaysLeft,
+            detailSale.Savings,
             row.PackageSize,
             row.Brand,
             row.StockStatus,
@@ -263,7 +330,7 @@ public static class ProductEndpoints
                 p.Slug,
                 p.Price,
                 p.PriceOnRequest,
-                p.OldPrice,
+                p.SalePrice,
                 p.SaleStartDate,
                 p.SaleEndDate,
                 p.PackageSize,
@@ -274,17 +341,25 @@ public static class ProductEndpoints
                 new List<string>()))
             .ToListAsync();
 
-        var items = rows.Select(r => new RelatedProductDto(
-            r.Id,
-            r.Name,
-            r.Slug,
-            pricing.GetCurrentPrice(r.Price, r.PriceOnRequest),
-            r.PriceOnRequest,
-            pricing.GetDisplayOldPrice(r.Price, r.OldPrice, r.SaleStartDate, r.SaleEndDate, now),
-            r.PackageSize,
-            r.Brand,
-            r.StockStatus,
-            r.MainImageUrl)).ToList();
+        var items = rows.Select(r =>
+        {
+            var sale = ComputeSaleFields(r.Price, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now, pricing);
+            return new RelatedProductDto(
+                r.Id,
+                r.Name,
+                r.Slug,
+                pricing.GetEffectivePrice(r.Price, r.PriceOnRequest, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
+                r.PriceOnRequest,
+                pricing.GetDisplayOldPrice(r.Price, r.SalePrice, r.SaleStartDate, r.SaleEndDate, now),
+                sale.DiscountPercent,
+                sale.SaleEndsOn,
+                sale.SaleDaysLeft,
+                sale.Savings,
+                r.PackageSize,
+                r.Brand,
+                r.StockStatus,
+                r.MainImageUrl);
+        }).ToList();
 
         return Results.Ok(items);
     }

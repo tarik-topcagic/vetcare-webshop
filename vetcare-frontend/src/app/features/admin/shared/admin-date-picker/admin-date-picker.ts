@@ -119,17 +119,31 @@ function startOfWeek(ymd: Ymd): Ymd {
 export class AdminDatePickerComponent {
   @Input({ required: true })
   set value(v: string) {
-    if (v === this._value) return;
-    this._value = v;
+    if (v === this.valueSignal()) return;
+    this.valueSignal.set(v);
     this.textValue.set(this.formatForDisplay(v));
     this.parseError.set(false);
   }
   get value(): string {
-    return this._value;
+    return this.valueSignal();
   }
 
-  @Input() min: string | null = null;
-  @Input() max: string | null = null;
+  @Input()
+  set min(v: string | null) {
+    this.minSignal.set(v);
+  }
+  get min(): string | null {
+    return this.minSignal();
+  }
+
+  @Input()
+  set max(v: string | null) {
+    this.maxSignal.set(v);
+  }
+  get max(): string | null {
+    return this.maxSignal();
+  }
+
   @Input() disabled = false;
   @Input() invalid = false;
   @Input() ariaLabel?: string;
@@ -144,7 +158,9 @@ export class AdminDatePickerComponent {
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
-  private _value = '';
+  private readonly valueSignal = signal('');
+  private readonly minSignal = signal<string | null>(null);
+  private readonly maxSignal = signal<string | null>(null);
 
   protected readonly uid = `app-admin-date-picker-${nextDatePickerId++}`;
   protected readonly panelId = `${this.uid}-panel`;
@@ -158,6 +174,7 @@ export class AdminDatePickerComponent {
   protected readonly isMobile = computed(() => this.viewportWidth() < MOBILE_BREAKPOINT);
   protected readonly monthPickerOpen = signal(false);
   protected readonly monthHeaderText = signal('');
+  protected readonly keyboardNav = signal(false);
 
   protected readonly viewYear = signal(todayYmd().y);
   protected readonly viewMonth = signal(todayYmd().m);
@@ -202,7 +219,7 @@ export class AdminDatePickerComponent {
     const lastWeekStart = startOfWeek(last);
     const gridEnd = addDays(lastWeekStart, 6);
 
-    const selected = parseIso(this._value);
+    const selected = parseIso(this.valueSignal());
     const today = todayYmd();
     const weeks: DayCell[][] = [];
     let cursor = gridStart;
@@ -333,18 +350,19 @@ export class AdminDatePickerComponent {
   }
 
   private setValueAndEmit(iso: string): void {
-    this._value = iso;
+    this.valueSignal.set(iso);
     this.textValue.set(this.formatForDisplay(iso));
     this.valueChange.emit(iso);
   }
 
   protected openPanel(focusGrid: boolean): void {
     if (this.disabled) return;
-    const current = parseIso(this._value) ?? todayYmd();
+    const current = parseIso(this.valueSignal()) ?? todayYmd();
     this.viewYear.set(current.y);
     this.viewMonth.set(current.m);
     this.focused.set(current);
     this.monthPickerOpen.set(false);
+    this.keyboardNav.set(false);
     this.announceMonth();
 
     if (!this.isMobile()) {
@@ -502,6 +520,7 @@ export class AdminDatePickerComponent {
     }
 
     event.preventDefault();
+    this.keyboardNav.set(true);
     this.focused.set(next);
     if (next.y !== this.viewYear() || next.m !== this.viewMonth()) {
       this.viewYear.set(next.y);

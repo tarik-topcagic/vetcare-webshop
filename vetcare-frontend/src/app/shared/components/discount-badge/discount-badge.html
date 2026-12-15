@@ -1,0 +1,28 @@
+<span
+  class="discount-badge"
+  [class]="'size-' + size"
+  [class.inline]="inline"
+  [attr.aria-label]="label"
+>
+  <svg class="shape" viewBox="-20 -20 120 120" aria-hidden="true" focusable="false">
+    <g class="sparks">
+      <line x1="12" y1="12" x2="-8" y2="-8" />
+      <line x1="16" y1="2" x2="2" y2="-14" />
+      <line x1="2" y1="16" x2="-14" y2="2" />
+    </g>
+    <g class="blob">
+      <circle cx="50" cy="50" r="30" />
+      <circle cx="82" cy="50" r="14" />
+      <circle cx="72.63" cy="72.63" r="14" />
+      <circle cx="50" cy="82" r="14" />
+      <circle cx="27.37" cy="72.63" r="14" />
+      <circle cx="18" cy="50" r="14" />
+      <circle cx="27.37" cy="27.37" r="14" />
+      <circle cx="50" cy="18" r="14" />
+      <circle cx="72.63" cy="27.37" r="14" />
+    </g>
+    <circle class="highlight" cx="24" cy="19" r="6" />
+    <circle class="shade" cx="72.63" cy="72.63" r="9" />
+  </svg>
+  <span class="text">-{{ percent }}%</span>
+</span>

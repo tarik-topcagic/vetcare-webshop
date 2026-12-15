@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AdminAuthService } from '../../core/admin-auth.service';
+import { ToastContainerComponent } from '../../../../shared/components/toast/toast-container';
 
 const DESKTOP_BREAKPOINT = 920;
 
@@ -32,7 +33,7 @@ function computeActiveProductsSubItem(url: string): ProductsSubItem {
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastContainerComponent],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
 })

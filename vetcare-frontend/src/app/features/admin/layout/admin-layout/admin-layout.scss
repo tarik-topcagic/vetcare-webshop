@@ -3,6 +3,7 @@
 :host {
   display: block;
   min-height: 100vh;
+  --sidebar-gap: 2px;
 
   ::ng-deep svg {
     stroke-linecap: round;
@@ -73,6 +74,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  gap: var(--sidebar-gap);
 }
 
 .menu a,
@@ -116,7 +118,7 @@
 .submenu {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--sidebar-gap);
   max-height: 0;
   overflow: hidden;
   padding-left: 30px;

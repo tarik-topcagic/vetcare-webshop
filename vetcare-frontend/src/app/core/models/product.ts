@@ -1,6 +1,6 @@
 export type StockStatus = 'Dostupno' | 'Ograničene zalihe' | 'Nedostupno';
 
-export type ProductSort = 'name' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest';
+export type ProductSort = 'name' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest' | 'preporuceno' | 'discount-desc';
 
 export interface ProductCardData {
   id: number;
@@ -9,6 +9,10 @@ export interface ProductCardData {
   price: number | null;
   priceOnRequest: boolean;
   oldPrice: number | null;
+  discountPercent: number | null;
+  saleEndsOn: string | null;
+  saleDaysLeft: number | null;
+  savings: number | null;
   packageSize: string | null;
   brand: string | null;
   stockStatus: StockStatus;
@@ -47,6 +51,10 @@ export interface ProductDetail {
   price: number | null;
   priceOnRequest: boolean;
   oldPrice: number | null;
+  discountPercent: number | null;
+  saleEndsOn: string | null;
+  saleDaysLeft: number | null;
+  savings: number | null;
   packageSize: string | null;
   brand: string | null;
   stockStatus: StockStatus;
@@ -72,6 +80,7 @@ export interface ProductQueryParams {
   maxPrice?: number;
   sort?: ProductSort;
   featured?: boolean;
+  onSale?: boolean;
   page?: number;
   pageSize?: number;
 }

@@ -1,4 +1,4 @@
-<section class="trust">
+<section class="trust" [class.adjacent-sale]="saleVisibility.hasVisibleSales()">
   <div class="wrap">
     @for (badge of badges; track badge.title) {
       <app-trust-badge [icon]="badge.icon" [title]="badge.title" [subtitle]="badge.subtitle" />

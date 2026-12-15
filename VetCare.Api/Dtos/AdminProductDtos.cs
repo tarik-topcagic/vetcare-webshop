@@ -7,8 +7,12 @@ public record AdminProductListItemDto(
     string? ThumbnailUrl,
     decimal? Price,
     decimal? EffectivePrice,
-    decimal? OldPrice,
-    bool SaleActive,
+    decimal? SalePrice,
+    string SaleState,
+    int? DiscountPercent,
+    string? SaleEndsOn,
+    string? SaleStartsOn,
+    int? DaysUntilStart,
     bool PriceOnRequest,
     string StockStatus,
     bool IsActive,
@@ -39,7 +43,7 @@ public record AdminProductDetailDto(
     string? VariantGroup,
     decimal? Price,
     bool PriceOnRequest,
-    decimal? OldPrice,
+    decimal? SalePrice,
     string? SaleStartDate,
     string? SaleEndDate,
     string StockStatus,
@@ -57,7 +61,7 @@ public record AdminProductSaveRequest(
     string? VariantGroup,
     decimal? Price,
     bool PriceOnRequest,
-    decimal? OldPrice,
+    decimal? SalePrice,
     DateTime? SaleStartDate,
     DateTime? SaleEndDate,
     string StockStatus,
@@ -76,8 +80,18 @@ public record AdminVariantGroupMemberDto(int Id, string Name, string? PackageSiz
 public record AdminPricingPreviewRequest(
     decimal? Price,
     bool PriceOnRequest,
-    decimal? OldPrice,
+    decimal? SalePrice,
     DateTime? SaleStartDate,
     DateTime? SaleEndDate);
 
-public record AdminPricingPreviewDto(decimal? CurrentPrice, decimal? DisplayOldPrice, bool SaleActive, bool PriceOnRequest);
+public record AdminPricingPreviewDto(
+    string State,
+    decimal? CurrentPrice,
+    decimal? RegularPrice,
+    decimal? SalePrice,
+    int? DiscountPercent,
+    decimal? Savings,
+    string? SaleStartDate,
+    string? SaleEndDate,
+    int? DaysUntilStart,
+    bool PriceOnRequest);

@@ -42,9 +42,17 @@
               <span class="sg-text">
                 <span class="sg-row-title">{{ row.title }}</span>
                 @if (row.subtitle) {
-                  <span class="sg-subtitle">{{ row.subtitle }}</span>
+                  <span class="sg-subtitle">
+                    @if (row.oldPrice) {
+                      <del class="sg-old-price"><span class="visually-hidden">Stara cijena </span>{{ row.oldPrice }}</del>
+                    }
+                    <span [class.sg-price-sale]="row.subtitleIsPrice && row.oldPrice">{{ row.subtitle }}</span>
+                  </span>
                 }
               </span>
+              @if (row.discountPercent != null) {
+                <app-discount-badge size="sm" [inline]="true" [percent]="row.discountPercent" />
+              }
               <svg class="sg-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M9 6l6 6-6 6"/>
               </svg>

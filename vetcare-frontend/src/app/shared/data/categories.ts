@@ -22,5 +22,6 @@ export const CATEGORIES: Category[] = [
 ];
 
 export function categoryHref(slug: string): string {
+  if (slug === 'akcije') return '/akcije';
   return slug ? `/proizvodi?category=${slug}` : '/proizvodi';
 }
