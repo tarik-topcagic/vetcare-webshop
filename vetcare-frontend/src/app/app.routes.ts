@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { PublicLayoutComponent } from './layout/public-layout/public-layout';
 import { HomeComponent } from './features/home/home/home';
-import { AboutPageComponent } from './features/about/about-page/about-page';
 import { ProductDetailPageComponent } from './features/product-detail/product-detail-page/product-detail-page';
 
 export const routes: Routes = [
@@ -10,7 +9,12 @@ export const routes: Routes = [
     component: PublicLayoutComponent,
     children: [
       { path: '', component: HomeComponent, title: 'VetCare – Veterinarska apoteka' },
-      { path: 'o-nama', component: AboutPageComponent, title: 'O nama – VetCare' },
+      {
+        path: 'o-nama',
+        loadComponent: () =>
+          import('./features/about/about-page/about-page').then((m) => m.AboutPageComponent),
+        title: 'O nama – VetCare',
+      },
       {
         path: 'proizvodi',
         loadComponent: () =>

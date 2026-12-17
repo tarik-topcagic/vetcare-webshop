@@ -24,6 +24,8 @@
   --hero-pop-scale-from: 0.97;
   --hero-pop-shift: 10px;
   --gold-tint-gradient: linear-gradient(180deg, #fcf3da, var(--cream-50) 70%);
+  --mint-50: color-mix(in srgb, var(--forest-600) 9%, var(--cream-50));
+  --mint-150: color-mix(in srgb, var(--forest-600) 20%, var(--cream-50));
 }
 
 * {
