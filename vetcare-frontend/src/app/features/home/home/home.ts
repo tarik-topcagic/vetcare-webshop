@@ -5,6 +5,7 @@ import { SaleSectionComponent } from '../sale-section/sale-section';
 import { FeaturedSectionComponent } from '../featured-section/featured-section';
 import { AllProductsPreviewComponent } from '../all-products-preview/all-products-preview';
 import { AboutBandComponent } from '../about-band/about-band';
+import { LocationSectionComponent } from '../../../shared/components/location-section/location-section';
 
 @Component({
   selector: 'app-home',
@@ -15,6 +16,7 @@ import { AboutBandComponent } from '../about-band/about-band';
     FeaturedSectionComponent,
     AllProductsPreviewComponent,
     AboutBandComponent,
+    LocationSectionComponent,
   ],
   templateUrl: './home.html',
   styles: [':host { display: block; }'],

@@ -1,0 +1,121 @@
+<section class="location" aria-labelledby="location-title">
+  <div class="loc-wrap pop-reveal" [appRevealOnScroll]="true">
+    <div class="loc-head">
+      <p class="loc-eyebrow">
+        <span class="eyebrow-line" aria-hidden="true"></span>
+        <span>Naša </span>
+        <svg class="eyebrow-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7z" />
+          <circle cx="12" cy="9.5" r="2.6" />
+        </svg>
+        <span>lokacija</span>
+        <span class="eyebrow-line" aria-hidden="true"></span>
+      </p>
+      <h2 id="location-title">Posjetite našu apoteku</h2>
+      <p class="loc-sub">Uvijek smo tu za vas i vaše ljubimce</p>
+    </div>
+
+    <div class="loc-grid">
+      <div class="info-card">
+        <img
+          class="info-photo"
+          src="location/apoteka-600.webp"
+          srcset="location/apoteka-600.webp 600w, location/apoteka-960.webp 960w"
+          sizes="(min-width: 1240px) 384px, (min-width: 860px) 31vw, calc(100vw - 40px)"
+          width="960"
+          height="723"
+          alt="Ulaz u veterinarsku apoteku VetCare u Cazinu, s logom na fasadi i izlozima s proizvodima za pse i mačke"
+          loading="lazy"
+          decoding="async"
+        />
+
+        <ul class="info-list">
+          <li class="info-row">
+            <span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+            </span>
+            <div class="info-text">
+              <span class="info-label">Adresa</span>
+              <span class="info-value">{{ address }}</span>
+            </div>
+          </li>
+          <li class="info-row">
+            <span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  d="M6.6 3.5h2.6l1.4 4-2 1.3a11.5 11.5 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"
+                />
+              </svg>
+            </span>
+            <div class="info-text">
+              <span class="info-label">Telefon</span>
+              <a class="info-value info-link" [href]="phoneHref">{{ phoneDisplay }}</a>
+            </div>
+          </li>
+          <li class="info-row">
+            <span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                <path d="M4 7l8 6 8-6" />
+              </svg>
+            </span>
+            <div class="info-text">
+              <span class="info-label">Email</span>
+              <a class="info-value info-link" [href]="emailHref">{{ email }}</a>
+            </div>
+          </li>
+          <li class="info-row">
+            <span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5V12l3 2" />
+              </svg>
+            </span>
+            <div class="info-text">
+              <span class="info-label">Radno vrijeme</span>
+              @for (line of openingHours; track line) {
+                <span class="info-value">{{ line }}</span>
+              }
+            </div>
+          </li>
+        </ul>
+
+        <a class="map-btn" [href]="mapsLink" target="_blank" rel="noopener noreferrer">
+          <svg class="map-btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2-6-2z" />
+            <path d="M9 4.5v13M15 6.5v13" />
+          </svg>
+          <span>Pogledajte na mapi</span>
+          <span class="visually-hidden"> (otvara se u novoj kartici)</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="map-card">
+        <div class="map-frame" #mapFrame>
+          <svg class="map-placeholder-pin" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7z" />
+            <circle cx="12" cy="9.5" r="2.6" />
+          </svg>
+          @if (mapActive()) {
+            <iframe
+              title="Karta s lokacijom veterinarske apoteke VetCare u Cazinu"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3600!2d15.9247869!3d44.9664898!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476149881d3db919%3A0x6cca49367bf366b0!2sVeterinarska%20apoteka%20Vetcare!5e0!3m2!1sbs!2sba!4v1734444000000!5m2!1sbs!2sba"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+          }
+        </div>
+        <a class="map-fallback" [href]="mapsLink" target="_blank" rel="noopener noreferrer">
+          Otvori u Google Maps<span class="visually-hidden"> (otvara se u novoj kartici)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

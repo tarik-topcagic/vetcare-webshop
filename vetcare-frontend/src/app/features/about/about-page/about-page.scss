@@ -11,6 +11,13 @@
   padding-bottom: var(--block-gap);
 }
 
+app-location-section {
+  --loc-box-max: var(--page-box-max);
+  --loc-gutter: var(--page-gutter);
+  --loc-space-top: var(--block-gap);
+  --loc-space-bottom: 0px;
+}
+
 .hero {
   overflow: clip;
   background: var(--gold-tint-gradient);

@@ -48,9 +48,9 @@
     <div class="foot-col">
       <h2>Radno vrijeme</h2>
       <ul>
-        <li><span>Pon – Pet: 08:00 – 19:00</span></li>
-        <li><span>Subota: 09:00 – 15:00</span></li>
-        <li><span>Nedjelja: Ne radimo</span></li>
+        @for (line of openingHours; track line) {
+          <li><span>{{ line }}</span></li>
+        }
       </ul>
     </div>
   </div>

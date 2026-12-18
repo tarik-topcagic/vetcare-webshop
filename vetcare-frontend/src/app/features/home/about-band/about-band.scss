@@ -1,3 +1,5 @@
+@use '../../../shared/styles/section-title' as st;
+
 :host {
   display: block;
 }
@@ -27,9 +29,8 @@
 
 .about-copy {
   h2 {
-    font-size: 22px;
+    @include st.section-title;
     color: var(--forest-800);
-    font-weight: 600;
     margin-bottom: 12px;
   }
 
@@ -79,9 +80,5 @@
     gap: 50px;
     align-items: center;
     padding: 56px 28px;
-  }
-
-  .about-copy h2 {
-    font-size: 24px;
   }
 }

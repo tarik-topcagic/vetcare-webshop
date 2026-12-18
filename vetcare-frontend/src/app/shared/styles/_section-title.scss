@@ -1,0 +1,11 @@
+@mixin section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: normal;
+
+  @media (min-width: 821px) {
+    font-size: 24px;
+  }
+}

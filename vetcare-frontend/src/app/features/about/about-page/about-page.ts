@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll/reveal-on-scroll';
+import { LocationSectionComponent } from '../../../shared/components/location-section/location-section';
 
 interface Offering {
   label: string;
@@ -29,7 +30,7 @@ const WHY_CHOOSE = [
 
 @Component({
   selector: 'app-about-page',
-  imports: [RevealOnScrollDirective],
+  imports: [RevealOnScrollDirective, LocationSectionComponent],
   templateUrl: './about-page.html',
   styleUrl: './about-page.scss',
 })
