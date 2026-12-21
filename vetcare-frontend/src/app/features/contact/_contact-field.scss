@@ -1,0 +1,60 @@
+$field-height: 54px;
+$icon-left: 20px;
+$text-left: 54px;
+
+@mixin field-box {
+  width: 100%;
+  min-height: $field-height;
+  padding: 0 20px 0 $text-left;
+  border: 1px solid color-mix(in srgb, var(--gold-600) 55%, var(--cream-50));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--gold-600);
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--forest-600);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--forest-600) 26%, transparent);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+
+  &[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, #b3261e 22%, transparent);
+  }
+}
+
+$icon-size: 20px;
+$icon-top: 17px;
+
+@mixin icon-stroke($color: var(--forest-800)) {
+  fill: none;
+  stroke: $color;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &.g24 {
+    stroke-width: 2.4;
+  }
+}
+
+@mixin field-icon {
+  @include icon-stroke;
+  position: absolute;
+  left: $icon-left;
+  top: $icon-top;
+  width: $icon-size;
+  height: $icon-size;
+  pointer-events: none;
+}

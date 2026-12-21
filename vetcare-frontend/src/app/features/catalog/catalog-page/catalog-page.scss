@@ -1,4 +1,5 @@
 @use '../../../shared/components/product-card/card-tokens' as t;
+@use '../../../shared/styles/page-title' as pt;
 
 :host {
   display: block;
@@ -32,8 +33,7 @@
 }
 
 h1 {
-  font-size: 24px;
-  color: var(--forest-800);
+  @include pt.page-title;
   margin-bottom: 10px;
 }
 

@@ -29,6 +29,12 @@ export const routes: Routes = [
         title: 'Akcije – VetCare',
       },
       {
+        path: 'kontakt',
+        loadComponent: () =>
+          import('./features/contact/contact-page/contact-page').then((m) => m.ContactPageComponent),
+        title: 'Kontakt – VetCare',
+      },
+      {
         path: 'proizvodi/:slug',
         component: ProductDetailPageComponent,
       },

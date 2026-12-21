@@ -1,0 +1,21 @@
+@mixin page-layout-vars {
+  --page-max: 1640px;
+  --page-gutter: clamp(20px, 5vw, 96px);
+  --page-box-max: calc(var(--page-max) + 2 * var(--page-gutter));
+  --page-inset: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
+}
+
+@mixin block-gap {
+  --block-gap: 44px;
+
+  @media (min-width: 860px) {
+    --block-gap: 64px;
+  }
+}
+
+@mixin location-section-in-page {
+  --loc-box-max: var(--page-box-max);
+  --loc-gutter: var(--page-gutter);
+  --loc-space-top: var(--block-gap);
+  --loc-space-bottom: 0px;
+}

@@ -1,4 +1,5 @@
 @use '../../styles/section-title' as st;
+@use '../../styles/section-subtitle' as ss;
 
 :host {
   display: block;
@@ -57,9 +58,7 @@ h2 {
 
 .loc-sub {
   margin-top: 10px;
-  font-size: 15.5px;
-  line-height: 1.6;
-  color: var(--ink-soft);
+  @include ss.section-subtitle;
 }
 
 .loc-grid {
@@ -246,12 +245,6 @@ h2 {
 @media (max-width: 859px) {
   .map-btn {
     align-self: stretch;
-  }
-}
-
-@media (min-width: 640px) {
-  .loc-sub {
-    font-size: 16.5px;
   }
 }
 

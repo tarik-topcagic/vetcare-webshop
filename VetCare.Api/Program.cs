@@ -39,6 +39,9 @@ builder.Services.AddDbContext<VetCareDbContext>(options =>
 
 builder.Services.AddScoped<ISalePricingService, SalePricingService>();
 
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection(EmailSettings.SectionName));
+builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+
 if (builder.Configuration.GetValue<bool>("ReverseProxy:TrustForwardedHeaders"))
 {
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -78,7 +81,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.AddPolicy("admin-login", httpContext =>
     {
-        var ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var ip = ClientIp.Get(httpContext);
         return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 5,
@@ -86,6 +89,25 @@ builder.Services.AddRateLimiter(options =>
             QueueLimit = 0,
         });
     });
+
+    static bool IsContactSubmit(HttpContext httpContext) =>
+        HttpMethods.IsPost(httpContext.Request.Method)
+        && httpContext.Request.Path.Equals(ContactEndpoints.Path, StringComparison.OrdinalIgnoreCase);
+
+    static PartitionedRateLimiter<HttpContext> ContactLimiter(string name, int permitLimit, TimeSpan window) =>
+        PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+            IsContactSubmit(httpContext)
+                ? RateLimitPartition.GetFixedWindowLimiter($"{name}:{ClientIp.Get(httpContext)}", _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = permitLimit,
+                    Window = window,
+                    QueueLimit = 0,
+                })
+                : RateLimitPartition.GetNoLimiter(string.Empty));
+
+    options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+        ContactLimiter("contact-short", 3, TimeSpan.FromMinutes(15)),
+        ContactLimiter("contact-daily", 15, TimeSpan.FromDays(1)));
 
     options.OnRejected = async (context, token) =>
     {
@@ -98,6 +120,14 @@ builder.Services.AddRateLimiter(options =>
 
         context.HttpContext.Response.Headers.RetryAfter = retryAfterSeconds.ToString();
         var minutes = Math.Max(1, (int)Math.Ceiling(retryAfterSeconds / 60.0));
+
+        if (IsContactSubmit(context.HttpContext))
+        {
+            await context.HttpContext.Response.WriteAsJsonAsync(
+                new { error = "Poslali ste previše poruka u kratkom vremenu. Pokušajte ponovo kasnije ili nas nazovite telefonom." }, token);
+            return;
+        }
+
         await context.HttpContext.Response.WriteAsJsonAsync(
             new { error = $"Previše pokušaja, pokušaj ponovo za {minutes} minuta." }, token);
     };
@@ -174,6 +204,7 @@ app.MapProductEndpoints();
 app.MapAdminEndpoints();
 app.MapAdminProductEndpoints();
 app.MapAdminProductFormEndpoints();
+app.MapContactEndpoints();
 
 app.MapGet("/api/weatherforecast", () =>
 {

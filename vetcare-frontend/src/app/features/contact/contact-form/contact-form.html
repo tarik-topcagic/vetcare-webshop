@@ -1,0 +1,175 @@
+@if (sent()) {
+  <div class="success" role="status" tabindex="-1" #successPanel>
+    <svg class="success-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M7.5 12.5l3 3 6-6.5" />
+    </svg>
+    <p class="success-text">Hvala! Vaša poruka je poslana. Javit ćemo vam se što prije.</p>
+    <button type="button" class="btn-secondary" (click)="startOver()">Pošalji novu poruku</button>
+  </div>
+} @else {
+  <form class="form" novalidate (submit)="submit($event)" [attr.aria-busy]="sending()">
+    <div class="field">
+      <label class="visually-hidden" for="contact-name">Ime i prezime</label>
+      <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="6.5" r="3.5" />
+        <path d="M3 18c0-3.5 3.1-6 7-6s7 2.5 7 6" />
+      </svg>
+      <input
+        id="contact-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder="Ime i prezime"
+        aria-required="true"
+        [attr.maxlength]="limits.name"
+        [value]="values().name"
+        [attr.aria-invalid]="invalid('name')"
+        [attr.aria-describedby]="describedBy('name')"
+        (input)="onInput('name', $event)"
+        (blur)="touch('name')"
+      />
+      @if (error('name'); as msg) {
+        <p class="field-error" id="contact-name-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="visually-hidden" for="contact-email">Email adresa</label>
+      <svg class="field-icon" viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="2" y="4" width="16" height="12" rx="2" />
+        <path d="M3 6l7 5 7-5" />
+      </svg>
+      <input
+        id="contact-email"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        autocapitalize="off"
+        aria-required="true"
+        spellcheck="false"
+        placeholder="Email adresa"
+        [attr.maxlength]="limits.email"
+        [value]="values().email"
+        [attr.aria-invalid]="invalid('email')"
+        [attr.aria-describedby]="describedBy('email')"
+        (input)="onInput('email', $event)"
+        (blur)="touch('email')"
+      />
+      @if (error('email'); as msg) {
+        <p class="field-error" id="contact-email-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="visually-hidden" for="contact-phone">Telefon</label>
+      <svg class="field-icon g24" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M21 16.4v2.9a1.9 1.9 0 0 1-2.1 1.9 18.8 18.8 0 0 1-8.2-2.9 18.5 18.5 0 0 1-5.7-5.7A18.8 18.8 0 0 1 2.1 4.4 1.9 1.9 0 0 1 4 2.3h2.9a1.9 1.9 0 0 1 1.9 1.6c.1.9.4 1.8.7 2.6a1.9 1.9 0 0 1-.4 2L7.8 9.7a15.2 15.2 0 0 0 5.7 5.7l1.2-1.2a1.9 1.9 0 0 1 2-.4c.8.3 1.7.6 2.6.7a1.9 1.9 0 0 1 1.7 1.9z"
+        />
+      </svg>
+      <input
+        id="contact-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="Telefon"
+        aria-required="true"
+        appPhoneInput
+        [attr.maxlength]="limits.phone"
+        [value]="values().phone"
+        [attr.aria-invalid]="invalid('phone')"
+        [attr.aria-describedby]="describedBy('phone')"
+        (input)="onInput('phone', $event)"
+        (blur)="touch('phone')"
+      />
+      @if (error('phone'); as msg) {
+        <p class="field-error" id="contact-phone-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <span class="visually-hidden" id="contact-topic-label">Tema poruke</span>
+      <app-topic-select
+        inputId="contact-topic"
+        labelledBy="contact-topic-label"
+        placeholder="Odaberite temu"
+        [options]="topics"
+        [value]="values().topic"
+        [invalid]="invalid('topic') === 'true'"
+        [describedBy]="describedBy('topic')"
+        (valueChange)="setValue('topic', $event)"
+        (touched)="touch('topic')"
+      />
+      @if (error('topic'); as msg) {
+        <p class="field-error" id="contact-topic-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field field-message">
+      <label class="visually-hidden" for="contact-message">Vaša poruka</label>
+      <svg class="field-icon g24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.5 11.5a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1.4-4.5a8.5 8.5 0 1 1 15.6-4.5z" />
+      </svg>
+      <textarea
+        id="contact-message"
+        name="message"
+        placeholder="Vaša poruka"
+        rows="6"
+        aria-required="true"
+        [attr.maxlength]="limits.message"
+        [value]="values().message"
+        [attr.aria-invalid]="invalid('message')"
+        [attr.aria-describedby]="describedBy('message', 'contact-counter')"
+        (input)="onInput('message', $event)"
+        (blur)="touch('message')"
+      ></textarea>
+      <div class="message-meta">
+        @if (error('message'); as msg) {
+          <p class="field-error" id="contact-message-error">{{ msg }}</p>
+        }
+        <p class="counter" id="contact-counter">
+          {{ messageLength() }} / {{ limits.message }}<span class="visually-hidden"> znakova</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="contact-website">Web stranica</label>
+      <input
+        id="contact-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        [value]="website()"
+        (input)="onWebsiteInput($event)"
+      />
+    </div>
+
+    <button
+      type="submit"
+      class="submit"
+      [class.is-sending]="sending()"
+      [attr.aria-disabled]="sending() ? 'true' : null"
+    >
+      @if (sending()) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Slanje poruke…</span>
+      } @else {
+        <svg class="g24" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.5 2.5L10.5 13.5" />
+          <path d="M21.5 2.5l-7 19-4-8-8-4 19-7z" />
+        </svg>
+        <span>Pošalji poruku</span>
+      }
+    </button>
+
+    <div class="form-notes">
+      <p>Slanjem poruke pristajete da vas kontaktiramo u vezi s vašim upitom. Podatke koristimo samo za odgovor.</p>
+      <p>Za hitne slučajeve nazovite apoteku: <a [href]="phoneHref">{{ phoneDisplay }}</a></p>
+    </div>
+  </form>
+}

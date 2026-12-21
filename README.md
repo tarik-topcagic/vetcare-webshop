@@ -45,7 +45,7 @@
    ```
 
    This creates all tables (Products, ProductImages, Categories, ProductCategories, Orders,
-   OrderItems). The 10 product categories are seeded automatically the first time the API
+   OrderItems, ContactMessages). The 10 product categories are seeded automatically the first time the API
    starts (only if the Categories table is empty — see `Data/DbSeeder.cs`), not by the
    migration itself.
 
@@ -60,6 +60,39 @@
 
    Safe to re-run — it matches existing products by their OLX ad id and skips ones already
    imported, so running it twice does not create duplicates.
+
+## E-mail notifications (contact form)
+
+Messages from the `/kontakt` page are always saved to the `ContactMessages` table first. The API
+then tries to send a notification e-mail over SMTP. If e-mail is not configured, or sending
+fails, the message stays saved and the error is recorded in `ContactMessages.EmailError`.
+
+Configuration section `Email`:
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `Email:Host` | SMTP server | `smtp.gmail.com` |
+| `Email:Port` | SMTP port (587 = STARTTLS, 465 = implicit TLS) | `587` |
+| `Email:Username` | SMTP login (the Gmail address) | empty |
+| `Email:From` | Sender address; falls back to `Email:Username` when empty | empty |
+| `Email:To` | Address that receives the notifications | empty |
+| `Email:AppPassword` | Gmail app password. **Secret: never put it in any file** | — |
+
+If `Email:Username`, `Email:To` or `Email:AppPassword` is empty, sending is skipped and the
+message is saved with the error "Email nije konfigurisan.".
+
+Development (user secrets, stored outside the repository):
+
+```sh
+cd VetCare.Api
+dotnet user-secrets set "Email:Username" "<gmail address>"
+dotnet user-secrets set "Email:From" "<sender address>"
+dotnet user-secrets set "Email:To" "<recipient address>"
+dotnet user-secrets set "Email:AppPassword" "<app password>"
+```
+
+Production: set the environment variables `Email__Host`, `Email__Port`, `Email__Username`,
+`Email__From`, `Email__To` and `Email__AppPassword` (double underscore).
 
 ## Running the app
 

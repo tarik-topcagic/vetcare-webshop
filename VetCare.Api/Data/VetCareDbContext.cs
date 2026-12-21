@@ -11,6 +11,7 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options) : DbCo
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +85,18 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options) : DbCo
                 .WithMany()
                 .HasForeignKey(oi => oi.ProductId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ContactMessage>(e =>
+        {
+            e.Property(m => m.Name).HasMaxLength(100);
+            e.Property(m => m.Phone).HasMaxLength(25);
+            e.Property(m => m.Email).HasMaxLength(200);
+            e.Property(m => m.Topic).HasMaxLength(50);
+            e.Property(m => m.Message).HasMaxLength(2000);
+            e.Property(m => m.IsRead).HasDefaultValue(false);
+            e.Property(m => m.EmailError).HasMaxLength(300);
+            e.HasIndex(m => m.CreatedAt);
         });
     }
 }

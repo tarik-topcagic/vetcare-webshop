@@ -1,0 +1,117 @@
+@use '../contact-field' as f;
+
+:host {
+  display: block;
+}
+
+.tsel {
+  position: relative;
+}
+
+.tsel-icon {
+  @include f.field-icon;
+  z-index: 1;
+}
+
+.tsel-combo {
+  @include f.field-box;
+  display: flex;
+  align-items: center;
+  padding-right: 48px;
+  cursor: pointer;
+  user-select: none;
+
+  .open & {
+    border-color: var(--forest-600);
+  }
+}
+
+.tsel-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &.placeholder {
+    color: var(--ink-soft);
+  }
+}
+
+.tsel-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.tsel-icon {
+  color: var(--forest-800);
+}
+
+.tsel-chevron {
+  @include f.icon-stroke;
+  position: absolute;
+  right: 20px;
+  top: f.$icon-top;
+  width: f.$icon-size;
+  height: f.$icon-size;
+  pointer-events: none;
+  transition: transform 0.15s;
+
+  .open & {
+    transform: rotate(180deg);
+  }
+}
+
+.tsel-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: 6px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 16px 32px rgba(10, 32, 21, 0.18);
+
+  &[hidden] {
+    display: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+
+    &.active {
+      background: color-mix(in srgb, var(--forest-600) 12%, var(--cream-50));
+    }
+
+    &.selected {
+      background: var(--forest-600);
+      color: var(--cream-50);
+      font-weight: 600;
+
+      &.active {
+        background: var(--forest-700);
+      }
+    }
+  }
+}
+
+.tsel-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

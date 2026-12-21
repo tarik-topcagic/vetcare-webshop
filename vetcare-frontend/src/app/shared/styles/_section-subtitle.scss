@@ -1,0 +1,9 @@
+@mixin section-subtitle {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+
+  @media (min-width: 640px) {
+    font-size: 16.5px;
+  }
+}

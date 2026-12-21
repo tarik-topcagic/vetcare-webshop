@@ -1,21 +1,17 @@
+@use '../../../shared/styles/page-layout' as pl;
+
 :host {
   display: block;
-  --page-max: 1640px;
-  --page-gutter: clamp(20px, 5vw, 96px);
-  --page-box-max: calc(var(--page-max) + 2 * var(--page-gutter));
-  --page-inset: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
+  @include pl.page-layout-vars;
 }
 
 .about-page {
-  --block-gap: 44px;
+  @include pl.block-gap;
   padding-bottom: var(--block-gap);
 }
 
 app-location-section {
-  --loc-box-max: var(--page-box-max);
-  --loc-gutter: var(--page-gutter);
-  --loc-space-top: var(--block-gap);
-  --loc-space-bottom: 0px;
+  @include pl.location-section-in-page;
 }
 
 .hero {
@@ -365,10 +361,6 @@ h2 {
 }
 
 @media (min-width: 860px) {
-  .about-page {
-    --block-gap: 64px;
-  }
-
   .hero {
     flex-direction: row;
     align-items: stretch;
