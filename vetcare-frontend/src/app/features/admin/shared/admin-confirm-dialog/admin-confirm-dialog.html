@@ -1,0 +1,31 @@
+<dialog
+  #dialog
+  class="confirm-dialog"
+  role="alertdialog"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-describedby]="message() ? messageId : null"
+  (cancel)="onCancel($event)"
+  (click)="onDialogClick($event)"
+>
+  <div class="dialog-body">
+    <h2 [id]="titleId">{{ title() }}</h2>
+    @if (message()) {
+      <p [id]="messageId">{{ message() }}</p>
+    }
+    <div class="dialog-actions">
+      <button #cancelBtn type="button" class="pager-btn pager-btn-soft" [disabled]="busy()" (click)="close()">
+        {{ cancelLabel() }}
+      </button>
+      <button
+        type="button"
+        class="confirm-btn"
+        [class.danger]="danger()"
+        [disabled]="busy()"
+        [attr.aria-busy]="busy() || null"
+        (click)="confirmed.emit()"
+      >
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>

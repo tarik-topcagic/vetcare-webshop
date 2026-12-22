@@ -1,8 +1,11 @@
-import { Component, ElementRef, HostListener, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AdminAuthService } from '../../core/admin-auth.service';
+import { ADMIN_NOTIFICATION_FEATURES } from '../../core/admin-notifications';
+import { AdminNotificationsService } from '../../core/admin-notifications.service';
+import { AdminCountBadgeComponent } from '../../shared/admin-count-badge/admin-count-badge';
 import { ToastContainerComponent } from '../../../../shared/components/toast/toast-container';
 
 const DESKTOP_BREAKPOINT = 920;
@@ -33,7 +36,7 @@ function computeActiveProductsSubItem(url: string): ProductsSubItem {
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastContainerComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastContainerComponent, AdminCountBadgeComponent],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
 })
@@ -44,6 +47,17 @@ export class AdminLayoutComponent {
 
   private readonly auth = inject(AdminAuthService);
   private readonly router = inject(Router);
+  private readonly notifications = inject(AdminNotificationsService);
+  private readonly notificationFeatures = inject(ADMIN_NOTIFICATION_FEATURES, { optional: true }) ?? [];
+
+  protected readonly hasNotifications = computed(() => this.notifications.total() > 0);
+  protected readonly burgerLabel = computed(() => {
+    const parts = this.notificationFeatures
+      .map((feature) => ({ feature, count: this.notifications.count(feature.key)() ?? 0 }))
+      .filter(({ count }) => count > 0)
+      .map(({ feature, count }) => feature.describe(count));
+    return parts.length > 0 ? `Otvori meni, ${parts.join(', ')}` : 'Otvori meni';
+  });
 
   protected readonly drawerOpen = signal(false);
   protected readonly productsExpanded = signal(isProductsRoute(this.router.url));
@@ -66,7 +80,11 @@ export class AdminLayoutComponent {
         if (isProductsRoute(event.urlAfterRedirects)) {
           this.productsExpanded.set(true);
         }
+        this.notifications.refresh();
       });
+
+    this.notifications.start(this.notificationFeatures);
+    inject(DestroyRef).onDestroy(() => this.notifications.stop());
   }
 
   @HostListener('document:keydown.escape')
@@ -129,6 +147,7 @@ export class AdminLayoutComponent {
   }
 
   protected onLogout(): void {
+    this.notifications.stop();
     this.auth.logout().subscribe({
       next: () => this.router.navigateByUrl('/admin/prijava'),
       error: () => this.router.navigateByUrl('/admin/prijava'),

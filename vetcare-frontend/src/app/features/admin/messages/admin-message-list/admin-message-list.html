@@ -1,0 +1,70 @@
+<div class="table-wrap">
+  <table class="messages-table">
+    <caption class="visually-hidden">Poruke sa kontakt forme, najnovije prve</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="col-date">Datum</th>
+        <th scope="col" class="col-name">Ime</th>
+        <th scope="col" class="col-fit">Tema</th>
+        <th scope="col">Poruka</th>
+        <th scope="col" class="col-fit">E-mail</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr [class.unread]="!item.isRead" (click)="onRowClick($event, item)">
+          <td class="col-date">
+            <time [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>
+          </td>
+          <td class="col-name">
+            <a class="name" [routerLink]="['/admin/poruke', item.id]" [queryParams]="{ returnTo: returnTo() }">
+              @if (!item.isRead) {
+                <span class="unread-dot" aria-hidden="true"></span>
+                <span class="visually-hidden">Nepročitano: </span>
+              }
+              {{ item.name }}
+            </a>
+          </td>
+          <td class="col-fit"><span class="topic-pill">{{ item.topic }}</span></td>
+          <td><span class="preview">{{ item.preview }}</span></td>
+          <td class="col-fit">
+            <span class="email-status" [class]="emailStatusClass(item)" [title]="emailStatusTitle(item)">
+              {{ emailStatusText(item) }}
+            </span>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ul class="message-cards">
+  @for (item of items(); track item.id) {
+    <li>
+      <a
+        class="message-card"
+        [class.unread]="!item.isRead"
+        [routerLink]="['/admin/poruke', item.id]"
+        [queryParams]="{ returnTo: returnTo() }"
+      >
+        <span class="card-top">
+          <span class="name">
+            @if (!item.isRead) {
+              <span class="unread-dot" aria-hidden="true"></span>
+              <span class="visually-hidden">Nepročitano: </span>
+            }
+            {{ item.name }}
+          </span>
+          <time class="card-date" [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>
+        </span>
+        <span class="card-meta">
+          <span class="topic-pill">{{ item.topic }}</span>
+          <span class="email-status" [class]="emailStatusClass(item)" [title]="emailStatusTitle(item)">
+            <span class="visually-hidden">E-mail: </span>{{ emailStatusText(item) }}
+          </span>
+        </span>
+        <span class="preview">{{ item.preview }}</span>
+      </a>
+    </li>
+  }
+</ul>

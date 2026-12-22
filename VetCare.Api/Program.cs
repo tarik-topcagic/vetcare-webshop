@@ -204,6 +204,8 @@ app.MapProductEndpoints();
 app.MapAdminEndpoints();
 app.MapAdminProductEndpoints();
 app.MapAdminProductFormEndpoints();
+app.MapAdminMessageEndpoints();
+app.MapAdminNotificationEndpoints();
 app.MapContactEndpoints();
 
 app.MapGet("/api/weatherforecast", () =>

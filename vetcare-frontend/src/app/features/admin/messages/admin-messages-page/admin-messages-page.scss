@@ -1,0 +1,238 @@
+@use '../../shared/styles/admin-buttons' as *;
+
+:host {
+  display: block;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 26px;
+  color: var(--forest-800);
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.unread-summary {
+  font-weight: 600;
+  color: var(--forest-700);
+}
+
+.mark-all-btn {
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 520px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 40px 0 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--cream-50);
+
+  &:focus-visible {
+    border-color: var(--gold-500);
+  }
+}
+
+.clear-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+  border-radius: var(--radius-control);
+
+  @extend %admin-neutral-hover-bordered;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--forest-800);
+  white-space: nowrap;
+
+  @extend %admin-neutral-hover;
+
+  &.active {
+    background: var(--forest-800);
+    border-color: var(--forest-800);
+    color: var(--cream-50);
+  }
+}
+
+.chip-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(18, 55, 38, 0.1);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip.active .chip-count {
+  background: rgba(250, 247, 239, 0.22);
+}
+
+.hint-slot:not(:empty) {
+  margin-bottom: 14px;
+}
+
+.new-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--gold-500);
+  border-radius: var(--radius-control);
+  background: #fcf3da;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--forest-800);
+}
+
+.new-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold-600);
+  flex: none;
+}
+
+.hint-btn {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--forest-700);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--forest-800);
+
+  @extend %admin-neutral-hover;
+}
+
+.error-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 0;
+  text-align: center;
+  color: var(--forest-700);
+
+  p {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+}
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row-skeleton {
+  height: 56px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(100deg, var(--cream-100) 30%, var(--cream-50) 50%, var(--cream-100) 70%);
+  background-size: 200% 100%;
+  animation: admin-messages-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes admin-messages-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-skeleton {
+    animation: none;
+  }
+}
+
+.list-shell {
+  transition: opacity 0.15s;
+
+  &.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .mark-all-btn {
+    width: 100%;
+  }
+
+  .search-box {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}

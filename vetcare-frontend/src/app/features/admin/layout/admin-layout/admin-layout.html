@@ -66,6 +66,19 @@
             (click)="closeDrawer()"
           >Dodaj proizvod</a>
         </div>
+
+        <a
+          routerLink="/admin/poruke"
+          routerLinkActive="active"
+          (click)="closeDrawer()"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m3 7 9 6 9-6"/>
+          </svg>
+          <span>Poruke</span>
+          <app-admin-count-badge feature="unreadMessages" />
+        </a>
       </div>
 
       <button type="button" class="logout-btn" (click)="onLogout()">
@@ -85,7 +98,7 @@
         #burgerBtn
         type="button"
         class="burger"
-        aria-label="Otvori meni"
+        [attr.aria-label]="burgerLabel()"
         aria-controls="admin-sidebar"
         aria-haspopup="true"
         [attr.aria-expanded]="drawerOpen()"
@@ -94,6 +107,9 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M3 6h18M3 12h18M3 18h18"/>
         </svg>
+        @if (hasNotifications()) {
+          <span class="burger-dot" aria-hidden="true"></span>
+        }
       </button>
 
       @if (!onProductsListPage()) {

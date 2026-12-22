@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../core/admin-auth.service';
+import { AdminNotificationsService } from '../../core/admin-notifications.service';
 import { AdminDashboard } from '../../core/models';
 import { formatPrice } from '../../../../shared/utils/format-price';
 
@@ -18,6 +19,8 @@ export class AdminDashboardPageComponent {
   protected readonly state = signal<LoadState>('loading');
   protected readonly dashboard = signal<AdminDashboard | null>(null);
   protected readonly formatPrice = formatPrice;
+  protected readonly unreadCount = inject(AdminNotificationsService).count('unreadMessages');
+  protected readonly hasUnread = computed(() => (this.unreadCount() ?? 0) > 0);
 
   constructor() {
     this.load();

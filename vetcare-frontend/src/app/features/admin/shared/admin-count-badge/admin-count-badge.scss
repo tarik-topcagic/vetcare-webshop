@@ -1,0 +1,25 @@
+:host {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.count-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--gold-500);
+  color: var(--forest-950);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+:host-context(.active) .count-badge {
+  background: var(--forest-800);
+  color: var(--cream-50);
+}

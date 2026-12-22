@@ -11,7 +11,7 @@
 } @else {
   <div class="stat-row">
     @if (state() === 'loading') {
-      @for (i of [1, 2, 3, 4, 5]; track i) {
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
         <div class="stat-card skeleton"></div>
       }
     } @else if (dashboard(); as d) {
@@ -72,6 +72,22 @@
         <div class="stat-text">
           <span class="stat-number">{{ d.counts.needsAttention }}</span>
           <span class="stat-label">Traže pažnju</span>
+        </div>
+      </a>
+
+      <a
+        class="stat-card messages-card"
+        [class.tint-amber]="hasUnread()"
+        [class.tint-green]="!hasUnread()"
+        routerLink="/admin/poruke"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="m3 7 9 6 9-6"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ unreadCount() ?? '–' }}</span>
+          <span class="stat-label">Nove poruke</span>
         </div>
       </a>
     }

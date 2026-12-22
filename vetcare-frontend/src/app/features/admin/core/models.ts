@@ -173,6 +173,56 @@ export interface AdminPricingPreviewRequest {
   saleEndDate: string | null;
 }
 
+export interface AdminMessageListItem {
+  id: number;
+  createdAt: string;
+  name: string;
+  topic: string;
+  preview: string;
+  isRead: boolean;
+  emailSent: boolean;
+  emailFailed: boolean;
+}
+
+export interface AdminMessagesResult {
+  items: AdminMessageListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  unreadCount: number;
+}
+
+export interface AdminMessagesQuery {
+  q?: string;
+  unread?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AdminMessageDetail {
+  id: number;
+  createdAt: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  topic: string;
+  message: string;
+  isRead: boolean;
+  emailSentAt: string | null;
+  emailError: string | null;
+}
+
+export interface AdminMessageUnreadCount {
+  unreadCount: number;
+}
+
+export interface AdminMessageReadState {
+  id: number;
+  isRead: boolean;
+  unreadCount: number;
+}
+
 export interface AdminPricingPreview {
   state: AdminSaleState;
   currentPrice: number | null;

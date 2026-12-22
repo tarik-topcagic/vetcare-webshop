@@ -1,0 +1,274 @@
+@use '../../shared/styles/admin-buttons' as *;
+
+:host {
+  display: block;
+  max-width: 860px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--forest-700);
+
+  @extend %admin-neutral-hover-bordered;
+}
+
+.detail-skeleton {
+  height: 320px;
+  border-radius: var(--radius-control);
+  background: var(--cream-100);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 0;
+  text-align: center;
+  color: var(--forest-700);
+
+  p {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+}
+
+.state-title {
+  font-size: 18px;
+}
+
+.message-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--cream-50);
+}
+
+.message-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding: 20px 22px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head-text {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--forest-800);
+  overflow-wrap: anywhere;
+}
+
+.message-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--cream-100);
+  color: var(--forest-700);
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  @extend %admin-danger-btn;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.contact-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-item {
+  min-width: 0;
+
+  dt {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+  }
+
+  dd {
+    margin-top: 2px;
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+  }
+
+  a,
+  .muted {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  a {
+    font-weight: 600;
+    color: var(--forest-700);
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--gold-700);
+    }
+  }
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.message-body {
+  padding: 18px 22px 20px;
+}
+
+.section-label {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.message-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.email-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 260px;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+
+  &.status-ok {
+    color: var(--forest-700);
+  }
+
+  &.status-bad {
+    color: var(--sale);
+  }
+
+  &.status-none {
+    color: var(--ink-soft);
+  }
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.reply-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  background: var(--forest-700);
+  color: var(--cream-50);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--forest-800);
+  }
+}
+
+@media (max-width: 599px) {
+  .message-head,
+  .contact-list,
+  .message-body,
+  .message-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .contact-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+  .head-actions,
+  .reply-btn {
+    width: 100%;
+  }
+
+  .head-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .reply-btn {
+    justify-content: center;
+  }
+}
