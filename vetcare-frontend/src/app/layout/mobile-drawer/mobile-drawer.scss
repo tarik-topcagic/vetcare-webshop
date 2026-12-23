@@ -88,4 +88,18 @@ nav a {
   &:hover {
     color: var(--gold-300);
   }
+
+  &.before-divider {
+    border-bottom: none;
+  }
+
+  &[aria-current='page'] {
+    color: var(--gold-300);
+  }
+}
+
+.nav-divider {
+  height: 2px;
+  margin: 0 -24px;
+  background: var(--gold-500);
 }

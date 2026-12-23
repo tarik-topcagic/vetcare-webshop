@@ -8,7 +8,7 @@ import { SearchSuggestionsComponent } from '../../shared/components/search-sugge
 import { SuggestionRow } from '../../shared/components/search-suggestions/suggestion-row';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../../shared/data/contact';
 
-const DESKTOP_BREAKPOINT = 920;
+const DESKTOP_BREAKPOINT = 997;
 
 @Component({
   selector: 'app-header',
@@ -90,6 +90,13 @@ export class HeaderComponent {
     this.desktopQuery.set(value);
     this.desktopActiveIndex.set(-1);
     this.desktopPanelOpen.set(true);
+  }
+
+  protected onDesktopClear(event: MouseEvent, input: HTMLInputElement): void {
+    event.stopPropagation();
+    input.value = '';
+    this.onDesktopInput('');
+    input.focus();
   }
 
   protected onDesktopRowsChange(rows: SuggestionRow[]): void {

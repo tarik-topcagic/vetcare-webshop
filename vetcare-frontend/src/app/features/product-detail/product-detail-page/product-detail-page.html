@@ -50,9 +50,9 @@
     <nav class="breadcrumb" aria-label="Lokacija na sajtu">
       <a routerLink="/">Početna</a>
       <span aria-hidden="true">/</span>
-      @if (product()!.categories.length > 0) {
-        <a [routerLink]="['/proizvodi']" [queryParams]="{ category: product()!.categories[0].slug }">
-          {{ product()!.categories[0].name }}
+      @if (breadcrumbCategory(); as crumb) {
+        <a [routerLink]="['/proizvodi']" [queryParams]="{ category: crumb.slug }">
+          {{ crumb.name }}
         </a>
         <span aria-hidden="true">/</span>
       }

@@ -14,6 +14,7 @@ import { DiscountBadgeComponent } from '../discount-badge/discount-badge';
 export class ProductCardComponent {
   @Input({ required: true }) product!: ProductCardData;
   @Input() imgPriority = false;
+  @Input() categoryContext: string | null = null;
 
   private readonly cartService = inject(CartService);
 

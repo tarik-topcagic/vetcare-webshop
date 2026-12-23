@@ -13,7 +13,7 @@
       <p [id]="messageId">{{ message() }}</p>
     }
     <div class="dialog-actions">
-      <button #cancelBtn type="button" class="pager-btn pager-btn-soft" [disabled]="busy()" (click)="close()">
+      <button #cancelBtn type="button" class="pager-btn" [disabled]="busy()" (click)="close()">
         {{ cancelLabel() }}
       </button>
       <button

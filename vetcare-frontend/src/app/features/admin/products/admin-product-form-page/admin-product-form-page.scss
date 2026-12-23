@@ -1,4 +1,5 @@
 @use '../../shared/styles/admin-buttons' as *;
+@use '../../../../shared/styles/text-link' as tl;
 
 :host {
   display: block;
@@ -22,11 +23,8 @@
 .back-link {
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink-soft);
 
-  &:hover {
-    color: var(--forest-700);
-  }
+  @include tl.text-link;
 }
 
 .duplicate-btn {
@@ -366,12 +364,9 @@
     display: flex;
     align-items: center;
     font-size: 13px;
-    color: var(--forest-700);
     font-weight: 600;
 
-    &:hover {
-      text-decoration: underline;
-    }
+    @include tl.text-link;
   }
 }
 

@@ -1,0 +1,13 @@
+@mixin text-link-color {
+  color: var(--forest-700);
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--forest-600);
+  }
+}
+
+@mixin text-link {
+  @include text-link-color;
+  text-decoration: none;
+}

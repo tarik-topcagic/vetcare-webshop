@@ -29,11 +29,26 @@ function productSubtitleIsPrice(p: ProductListItem): boolean {
   styleUrl: './search-suggestions.scss',
 })
 export class SearchSuggestionsComponent {
-  @Input() activeIndex = -1;
+  @Input()
+  set activeIndex(value: number) {
+    this.activeIndexInternal = value;
+    if (value !== this.pointerIndex) {
+      this.pointerIndex = -1;
+      this.keyboardNav.set(value >= 0);
+    }
+  }
+  get activeIndex(): number {
+    return this.activeIndexInternal;
+  }
   @Input() showHistory = true;
   @Input() maxHeightVh = 60;
 
   @Output() readonly rowsChange = new EventEmitter<SuggestionRow[]>();
+  @Output() readonly activeIndexChange = new EventEmitter<number>();
+
+  private activeIndexInternal = -1;
+  private pointerIndex = -1;
+  protected readonly keyboardNav = signal(false);
 
   private readonly searchService = inject(SearchService);
   private readonly router = inject(Router);
@@ -163,6 +178,21 @@ export class SearchSuggestionsComponent {
     const nodes = this.elementRef.nativeElement.querySelectorAll('.sg-row');
     const el = nodes[index] as HTMLElement | undefined;
     el?.click();
+  }
+
+  protected onHistoryPointerMove(index: number, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    this.keyboardNav.set(false);
+    if (this.activeIndexInternal !== index) {
+      this.pointerIndex = index;
+      this.activeIndexChange.emit(index);
+    }
+  }
+
+  protected onHistoryPointerLeave(index: number, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse' || this.activeIndexInternal !== index) return;
+    this.pointerIndex = -1;
+    this.activeIndexChange.emit(-1);
   }
 
   protected onViewAllClick(): void {

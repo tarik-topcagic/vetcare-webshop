@@ -1,3 +1,5 @@
+@use '../../styles/search-input' as si;
+
 :host {
   display: block;
 }
@@ -88,10 +90,20 @@ li:first-child .sg-skeleton {
   padding: 10px 8px 10px 16px;
 }
 
-.sg-row:hover,
-li.active .sg-row,
-li.active .sg-history-main {
+.sg-row:not(.sg-history-main):hover,
+li.active .sg-row:not(.sg-history-main),
+li.active.sg-history-row {
   background: var(--cream-100);
+}
+
+@media (hover: hover) {
+  .sg-panel:not(.sg-keyboard-nav) .sg-history-row:has(> .sg-history-main:hover) {
+    background: var(--cream-100);
+  }
+
+  .sg-panel:not(.sg-keyboard-nav) .sg-history-main:hover + .sg-remove {
+    @include si.clear-icon-hover;
+  }
 }
 
 .sg-thumb {
@@ -177,15 +189,12 @@ li.active .sg-history-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-soft);
+
+  @include si.clear-icon-color;
 
   svg {
     width: 16px;
     height: 16px;
-  }
-
-  &:hover {
-    color: var(--sale);
   }
 }
 

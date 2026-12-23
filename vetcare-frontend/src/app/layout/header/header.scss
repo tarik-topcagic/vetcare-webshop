@@ -1,3 +1,5 @@
+@use '../../shared/styles/search-input' as si;
+
 :host {
   display: contents;
 }
@@ -13,7 +15,7 @@
   border-bottom: 1px solid rgba(226, 198, 108, 0.12);
   z-index: 62;
 
-  @media (min-width: 921px) {
+  @media (min-width: 997px) {
     position: sticky;
     top: 0;
   }
@@ -41,16 +43,13 @@
     margin-left: -12px;
     align-items: center;
     justify-content: center;
-    color: var(--cream-50);
     border-radius: var(--radius);
+
+    @include si.dark-search-icon;
 
     svg {
       width: 17px;
       height: 17px;
-    }
-
-    &:hover {
-      color: var(--gold-300);
     }
 
     &:focus-visible {
@@ -59,7 +58,7 @@
     }
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 996px) {
     .mb-search-trigger {
       display: flex;
     }
@@ -91,7 +90,7 @@ header {
   z-index: 61;
   background: var(--forest-800);
 
-  @media (min-width: 921px) {
+  @media (min-width: 997px) {
     top: var(--utilbar-height);
   }
 }
@@ -147,7 +146,7 @@ header {
 
   input {
     width: 100%;
-    padding: 11px 46px 11px 16px;
+    padding: 11px 80px 11px 16px;
     border: 1px solid var(--forest-600);
     border-radius: 999px;
     background: var(--forest-700);
@@ -169,32 +168,37 @@ header {
     }
   }
 
+  .search-clear {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    @include si.clear-btn-dark(40px);
+  }
+
   .search-submit {
     position: absolute;
     right: 8px;
     top: 50%;
     transform: translateY(-50%);
-    width: 32px;
-    height: 32px;
+    width: si.$dark-icon-circle;
+    height: si.$dark-icon-circle;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background 0.15s;
 
-    &:hover {
-      background: rgba(226, 198, 108, 0.14);
-    }
+    @include si.dark-search-icon;
 
     svg {
       width: 16px;
       height: 16px;
-      stroke: var(--gold-300);
       fill: none;
     }
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 996px) {
     display: none;
   }
 }
@@ -258,7 +262,7 @@ header {
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 996px) {
   .burger {
     display: flex;
   }

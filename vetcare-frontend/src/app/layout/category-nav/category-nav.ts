@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
-import { CATEGORIES, categoryHref } from '../../shared/data/categories';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NAV_CATEGORY_LINKS, createNavState } from './nav-links';
 
 @Component({
   selector: 'app-category-nav',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './category-nav.html',
   styleUrl: './category-nav.scss',
 })
 export class CategoryNavComponent {
-  protected readonly categories = CATEGORIES;
-  protected readonly categoryHref = categoryHref;
+  protected readonly links = NAV_CATEGORY_LINKS;
+  protected readonly nav = createNavState();
 }

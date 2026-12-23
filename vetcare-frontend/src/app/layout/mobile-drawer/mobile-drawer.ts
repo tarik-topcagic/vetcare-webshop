@@ -1,10 +1,12 @@
 import { Component, ElementRef, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { CATEGORIES, categoryHref } from '../../shared/data/categories';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NAV_CATEGORY_LINKS, createNavState } from '../category-nav/nav-links';
 
-const DESKTOP_BREAKPOINT = 920;
+const DESKTOP_BREAKPOINT = 997;
 
 @Component({
   selector: 'app-mobile-drawer',
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './mobile-drawer.html',
   styleUrl: './mobile-drawer.scss',
 })
@@ -15,8 +17,8 @@ export class MobileDrawerComponent implements OnChanges {
   @ViewChild('root', { static: true }) private rootRef!: ElementRef<HTMLDivElement>;
   @ViewChild('closeBtn') private closeBtnRef!: ElementRef<HTMLButtonElement>;
 
-  protected readonly categories = CATEGORIES;
-  protected readonly categoryHref = categoryHref;
+  protected readonly links = NAV_CATEGORY_LINKS;
+  protected readonly nav = createNavState();
   protected skipTransition = false;
 
   private previousOverflow = '';
@@ -39,6 +41,11 @@ export class MobileDrawerComponent implements OnChanges {
     if (this.open) {
       this.closed.emit();
     }
+  }
+
+  protected onLinkClick(event: MouseEvent): void {
+    this.nav.onLinkClick(event);
+    this.closed.emit();
   }
 
   @HostListener('window:resize')

@@ -1,0 +1,68 @@
+$dark-icon-circle: 32px;
+
+@mixin no-native-clear {
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+}
+
+@mixin clear-icon-hover {
+  color: var(--gold-600);
+}
+
+@mixin clear-icon-color {
+  color: var(--gold-700);
+  background: transparent;
+
+  @media (hover: hover) {
+    &:hover,
+    &:active {
+      @include clear-icon-hover;
+    }
+  }
+}
+
+@mixin dark-search-icon {
+  color: var(--gold-300);
+  transition: background 0.15s;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: rgba(226, 198, 108, 0.14);
+    }
+  }
+}
+
+@mixin clear-btn-box($size) {
+  width: $size;
+  height: $size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold-500);
+    outline-offset: 2px;
+  }
+}
+
+@mixin clear-btn($size: 44px) {
+  @include clear-btn-box($size);
+  @include clear-icon-color;
+}
+
+@mixin clear-btn-dark($size: 44px) {
+  padding: ($size - $dark-icon-circle) * 0.5;
+  background-clip: content-box;
+
+  @include clear-btn-box($size);
+  @include dark-search-icon;
+}

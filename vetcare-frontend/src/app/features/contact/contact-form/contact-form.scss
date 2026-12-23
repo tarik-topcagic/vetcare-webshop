@@ -1,4 +1,5 @@
 @use '../contact-field' as f;
+@use '../../../shared/styles/text-link' as tl;
 
 :host {
   display: block;
@@ -136,10 +137,11 @@ textarea {
 
   a {
     font-weight: 600;
-    color: var(--forest-700);
     text-decoration: underline;
     text-underline-offset: 3px;
     white-space: nowrap;
+
+    @include tl.text-link-color;
   }
 }
 

@@ -15,7 +15,7 @@
   background: var(--forest-950);
   border-bottom: 1px solid var(--gold-600);
   position: sticky;
-  /* Stack below the sticky utility bar + header (only relevant ≥921px -
+  /* Stack below the sticky utility bar + header (only relevant ≥997px -
      this rule is a no-op below that since the nav is display:none there). */
   top: calc(var(--utilbar-height) + var(--header-height));
   z-index: 60;
@@ -50,9 +50,21 @@
       color: var(--gold-300);
       border-bottom-color: var(--gold-500);
     }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    @media (max-width: 1279px) {
+      padding-inline: 12px;
+    }
+
+    @media (max-width: 1159px) {
+      padding-inline: 7px;
+    }
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 996px) {
     display: none;
   }
 }

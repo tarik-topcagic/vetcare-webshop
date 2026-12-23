@@ -2,7 +2,7 @@
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
     <path d="M15 18l-6-6 6-6"/>
   </svg>
-  Nazad na poruke
+  Sve poruke
 </a>
 
 @switch (state()) {
@@ -19,13 +19,13 @@
       </svg>
       <h1 class="state-title">Poruka nije pronađena.</h1>
       <p>Moguće je da je poruka obrisana.</p>
-      <a class="pager-btn pager-btn-soft" [routerLink]="backTree()">Nazad na poruke</a>
+      <a class="pager-btn" [routerLink]="backTree()">Sve poruke</a>
     </div>
   }
   @case ('error') {
     <div class="empty-state">
       <h1 class="state-title">Nije moguće učitati poruku.</h1>
-      <button type="button" class="pager-btn pager-btn-soft" (click)="load()">Pokušaj ponovo</button>
+      <button type="button" class="pager-btn" (click)="load()">Pokušaj ponovo</button>
     </div>
   }
   @case ('ready') {
@@ -43,7 +43,7 @@
           <div class="head-actions">
             <button
               type="button"
-              class="pager-btn pager-btn-soft"
+              class="pager-btn"
               [disabled]="busy() !== null"
               [attr.aria-busy]="busy() === 'unread' || null"
               (click)="markUnread()"

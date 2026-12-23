@@ -1,6 +1,6 @@
 <div class="wrap">
   <nav class="breadcrumb" aria-label="Lokacija na sajtu">
-    <a routerLink="/">Početna</a>
+    <a class="home-link" routerLink="/">Početna</a>
     <span aria-hidden="true">/</span>
     <span>{{ pageTitle() }}</span>
   </nav>
@@ -70,7 +70,7 @@
     <ul class="product-grid">
       @for (product of result()!.items; track product.id; let i = $index) {
         <li [appRevealOnScroll]="true">
-          <app-product-card [product]="product" [imgPriority]="i < 4" />
+          <app-product-card [product]="product" [imgPriority]="i < 4" [categoryContext]="cardCategoryContext()" />
         </li>
       }
     </ul>

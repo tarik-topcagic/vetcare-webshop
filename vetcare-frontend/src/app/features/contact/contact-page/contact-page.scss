@@ -31,6 +31,10 @@
   padding-bottom: var(--block-gap);
 }
 
+.contact-hero {
+  background: var(--gold-tint-gradient);
+}
+
 app-location-section {
   @include pl.location-section-in-page;
 }

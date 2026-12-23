@@ -74,7 +74,7 @@
     }
   </div>
 } @else if (showHistory && historyRows().length > 0) {
-  <div class="sg-panel" [style.max-height.vh]="maxHeightVh">
+  <div class="sg-panel" [class.sg-keyboard-nav]="keyboardNav()" [style.max-height.vh]="maxHeightVh">
     <div class="sg-header">
       <span class="sg-title">Nedavne pretrage</span>
       <button type="button" class="sg-clearall" (click)="clearHistory()">Obriši sve</button>
@@ -94,6 +94,8 @@
             [routerLink]="row.routerLink"
             [queryParams]="row.queryParams ?? null"
             (click)="onRowClick(row)"
+            (pointermove)="onHistoryPointerMove(i, $event)"
+            (pointerleave)="onHistoryPointerLeave(i, $event)"
             tabindex="-1"
           >
             <svg class="sg-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

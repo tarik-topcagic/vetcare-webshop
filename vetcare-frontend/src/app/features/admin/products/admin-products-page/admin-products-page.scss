@@ -1,4 +1,5 @@
 @use '../../shared/styles/admin-buttons' as *;
+@use '../../../../shared/styles/search-input' as si;
 
 :host {
   display: block;
@@ -67,7 +68,7 @@ h1 {
 .search-box input {
   width: 100%;
   min-height: 44px;
-  padding: 0 40px 0 36px;
+  padding: 0 44px 0 36px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   font-size: 13.5px;
@@ -76,22 +77,17 @@ h1 {
   &:focus-visible {
     border-color: var(--gold-500);
   }
+
+  @include si.no-native-clear;
 }
 
 .clear-btn {
   position: absolute;
-  right: 6px;
+  right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-soft);
-  border-radius: var(--radius-control);
 
-  @extend %admin-neutral-hover-bordered;
+  @include si.clear-btn;
 }
 
 .select-field {

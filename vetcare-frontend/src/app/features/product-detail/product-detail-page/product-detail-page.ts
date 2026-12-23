@@ -27,6 +27,7 @@ export class ProductDetailPageComponent {
   private readonly titleService = inject(Title);
   private readonly document = inject(DOCUMENT);
   private structuredDataScript: HTMLScriptElement | null = null;
+  private canonicalLink: HTMLLinkElement | null = null;
 
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
@@ -35,6 +36,7 @@ export class ProductDetailPageComponent {
   protected readonly relatedLoading = signal(true);
   protected readonly selectedImageIndex = signal(0);
   protected readonly addedToCart = signal(false);
+  private readonly categoryContext = signal<string | null>(null);
 
   protected readonly relatedSkeletonRows = Array.from({ length: 4 });
 
@@ -58,6 +60,13 @@ export class ProductDetailPageComponent {
     const p = this.product();
     if (!p) return [];
     return [...p.variants].sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  });
+
+  protected readonly breadcrumbCategory = computed(() => {
+    const p = this.product();
+    if (!p || p.categories.length === 0) return null;
+    const context = this.categoryContext();
+    return p.categories.find((c) => c.slug === context) ?? p.categories[0];
   });
 
   protected readonly isUnavailable = computed(() => this.product()?.stockStatus === 'Nedostupno');
@@ -90,6 +99,11 @@ export class ProductDetailPageComponent {
   @Input({ required: true })
   set slug(value: string) {
     this.loadProduct(value);
+  }
+
+  @Input()
+  set category(value: string | undefined) {
+    this.categoryContext.set(value ?? null);
   }
 
   protected selectImage(index: number): void {
@@ -187,10 +201,18 @@ export class ProductDetailPageComponent {
     script.text = JSON.stringify(data);
     this.document.head.appendChild(script);
     this.structuredDataScript = script;
+
+    const link = this.document.createElement('link');
+    link.rel = 'canonical';
+    link.href = `${ORIGIN}/proizvodi/${p.slug}`;
+    this.document.head.appendChild(link);
+    this.canonicalLink = link;
   }
 
   private removeStructuredData(): void {
     this.structuredDataScript?.remove();
     this.structuredDataScript = null;
+    this.canonicalLink?.remove();
+    this.canonicalLink = null;
   }
 }

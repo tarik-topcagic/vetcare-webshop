@@ -16,10 +16,6 @@ function isProductsRoute(url: string): boolean {
   return url.split('?')[0].startsWith('/admin/proizvodi');
 }
 
-function isProductsListRoute(url: string): boolean {
-  return url.split('?')[0] === '/admin/proizvodi';
-}
-
 function computeActiveProductsSubItem(url: string): ProductsSubItem {
   const path = url.split('?')[0];
   if (path === '/admin/proizvodi') {
@@ -63,7 +59,6 @@ export class AdminLayoutComponent {
   protected readonly productsExpanded = signal(isProductsRoute(this.router.url));
   protected readonly activeProductsSubItem = signal(computeActiveProductsSubItem(this.router.url));
   protected readonly isDesktop = signal(window.innerWidth >= DESKTOP_BREAKPOINT);
-  protected readonly onProductsListPage = signal(isProductsListRoute(this.router.url));
 
   private previousOverflow = '';
   private previousPaddingRight = '';
@@ -76,7 +71,6 @@ export class AdminLayoutComponent {
       )
       .subscribe((event) => {
         this.activeProductsSubItem.set(computeActiveProductsSubItem(event.urlAfterRedirects));
-        this.onProductsListPage.set(isProductsListRoute(event.urlAfterRedirects));
         if (isProductsRoute(event.urlAfterRedirects)) {
           this.productsExpanded.set(true);
         }
@@ -138,12 +132,6 @@ export class AdminLayoutComponent {
 
   protected toggleProducts(): void {
     this.productsExpanded.update((v) => !v);
-  }
-
-  protected onSearchSubmit(event: Event, input: HTMLInputElement): void {
-    event.preventDefault();
-    const q = input.value.trim();
-    this.router.navigate(['/admin/proizvodi'], q ? { queryParams: { q } } : {});
   }
 
   protected onLogout(): void {

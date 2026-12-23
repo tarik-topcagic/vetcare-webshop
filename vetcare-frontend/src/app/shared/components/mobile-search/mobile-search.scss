@@ -1,3 +1,5 @@
+@use '../../styles/search-input' as si;
+
 :host {
   display: block;
 }
@@ -78,27 +80,8 @@
 
 .mbsearch-clear {
   flex: none;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-soft);
-  border-radius: 50%;
 
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  &:hover {
-    color: var(--ink);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--gold-500);
-    outline-offset: 2px;
-  }
+  @include si.clear-btn;
 }
 
 .mbsearch-submit {
@@ -145,7 +128,7 @@
   }
 }
 
-@media (min-width: 920px) {
+@media (min-width: 997px) {
   :host {
     display: none;
   }

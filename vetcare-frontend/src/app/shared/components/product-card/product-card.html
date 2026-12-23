@@ -1,4 +1,4 @@
-<a class="card-link" [routerLink]="['/proizvodi', product.slug]">
+<a class="card-link" [routerLink]="['/proizvodi', product.slug]" [queryParams]="categoryContext ? { category: categoryContext } : null">
   <span class="photo-frame">
     <span class="photo">
       @if (product.mainImageUrl) {

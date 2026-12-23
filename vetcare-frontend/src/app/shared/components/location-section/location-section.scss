@@ -1,5 +1,6 @@
 @use '../../styles/section-title' as st;
 @use '../../styles/section-subtitle' as ss;
+@use '../../styles/text-link' as tl;
 
 :host {
   display: block;
@@ -227,13 +228,10 @@ h2 {
   margin: 4px 6px 0;
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--forest-700);
   text-decoration: underline;
   text-underline-offset: 3px;
 
-  &:hover {
-    color: var(--gold-700);
-  }
+  @include tl.text-link-color;
 }
 
 @media (min-width: 600px) and (max-width: 859px) {

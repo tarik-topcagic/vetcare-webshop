@@ -1,7 +1,15 @@
-<nav class="catnav" aria-label="Kategorije proizvoda">
+<nav class="catnav" aria-label="Glavna navigacija">
   <div class="wrap">
-    @for (cat of categories; track cat.slug) {
-      <a [href]="categoryHref(cat.slug)">{{ cat.label }}</a>
+    @for (link of links; track link.slug) {
+      <a
+        [routerLink]="link.path"
+        [queryParams]="link.queryParams"
+        [class.active]="nav.activeSlug() === link.slug"
+        [attr.aria-current]="nav.activeSlug() === link.slug ? 'page' : null"
+        (click)="nav.onLinkClick($event)"
+      >{{ link.label }}</a>
     }
+    <a routerLink="/o-nama" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="nav.onLinkClick($event)">O nama</a>
+    <a routerLink="/kontakt" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="nav.onLinkClick($event)">Kontakt</a>
   </div>
 </nav>

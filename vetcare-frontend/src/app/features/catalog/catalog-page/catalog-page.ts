@@ -80,6 +80,11 @@ export class CatalogPageComponent {
     return 'Svi proizvodi';
   });
 
+  protected readonly cardCategoryContext = computed(() => {
+    const category = this.currentCategory();
+    return !this.saleMode && category && category !== 'akcije' ? category : null;
+  });
+
   protected readonly isSaleFiltered = computed(() => this.saleMode || this.currentAkcija());
 
   protected readonly emptyStateMessage = computed(() =>

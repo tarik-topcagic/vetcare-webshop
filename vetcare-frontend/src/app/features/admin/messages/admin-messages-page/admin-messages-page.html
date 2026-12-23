@@ -10,7 +10,7 @@
   </div>
   <button
     type="button"
-    class="pager-btn pager-btn-soft mark-all-btn"
+    class="pager-btn mark-all-btn"
     [disabled]="unreadCount() === 0 || markingAll()"
     [attr.aria-busy]="markingAll() || null"
     (click)="markAllRead()"
@@ -31,6 +31,7 @@
     </svg>
     <label class="visually-hidden" for="admin-messages-search">Pretraži poruke po imenu, e-mailu, telefonu, temi ili tekstu</label>
     <input
+      #searchField
       id="admin-messages-search"
       type="search"
       placeholder="Pretraži poruke…"
@@ -40,7 +41,7 @@
       (input)="onSearchInput($any($event.target).value)"
     >
     @if (searchInput()) {
-      <button type="button" class="clear-btn" aria-label="Obriši pretragu" (click)="clearSearch()">
+      <button type="button" class="clear-btn" aria-label="Obriši pretragu" (click)="clearSearch(); searchField.focus()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M18 6L6 18M6 6l12 12"/>
         </svg>
@@ -73,7 +74,7 @@
 @if (state() === 'error') {
   <div class="error-state">
     <p>Nije moguće učitati poruke.</p>
-    <button type="button" class="pager-btn pager-btn-soft" (click)="reload()">Pokušaj ponovo</button>
+    <button type="button" class="pager-btn" (click)="reload()">Pokušaj ponovo</button>
   </div>
 } @else if (state() === 'loading' && !result()) {
   <ul class="skeleton-list" aria-hidden="true">
@@ -90,7 +91,7 @@
       </svg>
       @if (hasFilters()) {
         <p>Nema rezultata.</p>
-        <button type="button" class="pager-btn pager-btn-soft" (click)="resetFilters()">Poništi filtere</button>
+        <button type="button" class="pager-btn" (click)="resetFilters()">Poništi filtere</button>
       } @else {
         <p>Nema poruka.</p>
       }

@@ -52,6 +52,7 @@
               [query]="query()"
               [activeIndex]="activeIndex()"
               (rowsChange)="onRowsChange($event)"
+              (activeIndexChange)="activeIndex.set($event)"
             />
           }
         </div>

@@ -18,7 +18,7 @@ import { SearchService } from '../../../core/services/search.service';
 import { SearchSuggestionsComponent } from '../search-suggestions/search-suggestions';
 import { SuggestionRow } from '../search-suggestions/suggestion-row';
 
-const DESKTOP_BREAKPOINT = 920;
+const DESKTOP_BREAKPOINT = 997;
 
 @Component({
   selector: 'app-mobile-search',

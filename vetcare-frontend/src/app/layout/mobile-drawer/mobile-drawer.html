@@ -15,10 +15,20 @@
         <path d="M18 6L6 18M6 6l12 12"/>
       </svg>
     </button>
-    <nav aria-label="Kategorije proizvoda">
-      @for (cat of categories; track cat.slug) {
-        <a [href]="categoryHref(cat.slug)" (click)="closed.emit()">{{ cat.label }}</a>
+    <nav aria-label="Glavna navigacija">
+      @for (link of links; track link.slug; let last = $last) {
+        <a
+          [routerLink]="link.path"
+          [queryParams]="link.queryParams"
+          [class.before-divider]="last"
+          [class.active]="nav.activeSlug() === link.slug"
+          [attr.aria-current]="nav.activeSlug() === link.slug ? 'page' : null"
+          (click)="onLinkClick($event)"
+        >{{ link.label }}</a>
       }
+      <div class="nav-divider" aria-hidden="true"></div>
+      <a routerLink="/o-nama" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="onLinkClick($event)">O nama</a>
+      <a routerLink="/kontakt" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="onLinkClick($event)">Kontakt</a>
     </nav>
   </div>
 </div>
