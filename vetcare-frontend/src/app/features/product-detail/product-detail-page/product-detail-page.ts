@@ -8,6 +8,7 @@ import { ProductService } from '../../../core/services/product.service';
 import { DescriptionComponent } from '../../../shared/components/description/description';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card';
 import { DiscountBadgeComponent } from '../../../shared/components/discount-badge/discount-badge';
+import { QuantityStepperComponent } from '../../../shared/components/quantity-stepper/quantity-stepper';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll/reveal-on-scroll';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../../../shared/data/contact';
 import { formatDateBs } from '../../../shared/utils/format-date-bs';
@@ -17,7 +18,7 @@ const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
 
 @Component({
   selector: 'app-product-detail-page',
-  imports: [RouterLink, ProductCardComponent, DiscountBadgeComponent, DescriptionComponent, RevealOnScrollDirective],
+  imports: [RouterLink, ProductCardComponent, DiscountBadgeComponent, DescriptionComponent, RevealOnScrollDirective, QuantityStepperComponent],
   templateUrl: './product-detail-page.html',
   styleUrl: './product-detail-page.scss',
 })
@@ -35,7 +36,7 @@ export class ProductDetailPageComponent {
   protected readonly related = signal<RelatedProduct[]>([]);
   protected readonly relatedLoading = signal(true);
   protected readonly selectedImageIndex = signal(0);
-  protected readonly addedToCart = signal(false);
+  protected readonly quantity = signal(1);
   private readonly categoryContext = signal<string | null>(null);
 
   protected readonly relatedSkeletonRows = Array.from({ length: 4 });
@@ -113,14 +114,16 @@ export class ProductDetailPageComponent {
   protected onAddToCart(): void {
     const p = this.product();
     if (!p || !this.canAddToCart() || p.price == null) return;
-    this.cartService.add({
+    const outcome = this.cartService.add({
       productId: p.id,
       name: p.name,
       slug: p.slug,
       price: p.price,
+      oldPrice: p.oldPrice,
+      packageSize: p.packageSize,
       imageUrl: p.imageUrls[0] ?? null,
-    });
-    this.addedToCart.set(true);
+    }, this.quantity());
+    if (outcome !== 'cart-full') this.quantity.set(1);
   }
 
   private loadProduct(slug: string): void {
@@ -128,7 +131,7 @@ export class ProductDetailPageComponent {
     this.loading.set(true);
     this.notFound.set(false);
     this.selectedImageIndex.set(0);
-    this.addedToCart.set(false);
+    this.quantity.set(1);
     this.product.set(null);
     this.related.set([]);
     this.relatedLoading.set(true);

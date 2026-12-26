@@ -2,3 +2,32 @@
   font-size: 24px;
   color: var(--forest-800);
 }
+
+@mixin title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  h1 {
+    @include page-title;
+    flex: none;
+  }
+
+  @media (max-width: 379px) {
+    .title-line {
+      display: none;
+    }
+  }
+}
+
+@mixin title-line {
+  flex: 1 1 0;
+  max-width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-500));
+
+  &:last-child {
+    background: linear-gradient(90deg, var(--gold-500), transparent);
+  }
+}

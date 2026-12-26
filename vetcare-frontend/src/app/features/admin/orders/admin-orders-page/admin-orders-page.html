@@ -1,0 +1,106 @@
+<div id="admin-orders-top" class="page-head">
+  <h1>Narudžbe</h1>
+  <p class="subtitle">
+    Narudžbe iz web shopa
+    @if (newCount() > 0) {
+      <span class="new-summary">· {{ newLabel() }}</span>
+    }
+  </p>
+</div>
+
+<div class="toolbar">
+  <div class="search-box">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M21 21l-4.3-4.3"/>
+    </svg>
+    <label class="visually-hidden" for="admin-orders-search">Pretraži narudžbe po broju, imenu, telefonu, e-mailu, gradu ili adresi</label>
+    <input
+      #searchField
+      id="admin-orders-search"
+      type="search"
+      placeholder="Pretraži narudžbe…"
+      autocomplete="off"
+      maxlength="100"
+      [value]="searchInput()"
+      (input)="onSearchInput($any($event.target).value)"
+    >
+    @if (searchInput()) {
+      <button type="button" class="clear-btn" aria-label="Obriši pretragu" (click)="clearSearch(); searchField.focus()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    }
+  </div>
+
+  <div class="chips" role="group" aria-label="Filtriraj po statusu">
+    @for (chip of statusChips; track chip.label) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="activeStatus() === chip.value"
+        [attr.aria-pressed]="activeStatus() === chip.value"
+        (click)="selectStatus(chip.value)"
+      >
+        {{ chip.label }}
+        <span class="chip-count">{{ chipCount(chip) }}</span>
+      </button>
+    }
+  </div>
+</div>
+
+<div class="hint-slot" aria-live="polite">
+  @if (hasNewOrders()) {
+    <div class="new-hint">
+      <span class="new-hint-dot" aria-hidden="true"></span>
+      <span>Ima novih narudžbi.</span>
+      <button type="button" class="hint-btn" (click)="reload()">Osvježi</button>
+    </div>
+  }
+</div>
+
+@if (state() === 'error') {
+  <div class="error-state">
+    <p>Nije moguće učitati narudžbe.</p>
+    <button type="button" class="pager-btn" (click)="reload()">Pokušaj ponovo</button>
+  </div>
+} @else if (state() === 'loading' && !result()) {
+  <ul class="skeleton-list" aria-hidden="true">
+    @for (_ of skeletonRows; track $index) {
+      <li class="row-skeleton"></li>
+    }
+  </ul>
+} @else if (result(); as r) {
+  @if (r.items.length === 0) {
+    <div class="empty-state">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+        <path d="M3 6h18"/>
+        <path d="M16 10a4 4 0 0 1-8 0"/>
+      </svg>
+      @if (hasFilters()) {
+        <p>Nema rezultata.</p>
+        <button type="button" class="pager-btn" (click)="resetFilters()">Poništi filtere</button>
+      } @else {
+        <p>Nema narudžbi.</p>
+      }
+    </div>
+  } @else {
+    <div class="list-shell" [class.is-loading]="state() === 'loading'" [attr.aria-busy]="state() === 'loading' || null">
+      <app-admin-order-list [items]="r.items" [returnTo]="currentListUrl()" />
+    </div>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Stranice">
+        <button type="button" class="pager-btn" (click)="goToPage(r.page - 1)" [disabled]="r.page <= 1">
+          ← Prethodna
+        </button>
+        <span class="page-summary">{{ rangeStart() }}–{{ rangeEnd() }} od {{ r.total }}</span>
+        <button type="button" class="pager-btn" (click)="goToPage(r.page + 1)" [disabled]="r.page >= totalPages()">
+          Sljedeća →
+        </button>
+      </nav>
+    }
+  }
+}

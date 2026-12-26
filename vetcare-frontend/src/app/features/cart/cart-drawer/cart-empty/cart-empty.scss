@@ -1,0 +1,37 @@
+@use '../../../contact/contact-field' as f;
+@use '../../cart-buttons' as cb;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 0;
+  text-align: center;
+}
+
+.empty-icon {
+  @include f.icon-stroke(currentColor);
+  width: 52px;
+  height: 52px;
+  stroke-width: 1.6;
+  color: var(--forest-700);
+}
+
+h3 {
+  font-size: 21px;
+  color: var(--forest-800);
+}
+
+p {
+  max-width: 32ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.btn-primary {
+  @include cb.primary;
+  width: auto;
+  margin-top: 6px;
+}

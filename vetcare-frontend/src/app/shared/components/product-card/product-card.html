@@ -54,11 +54,4 @@
   </span>
 </a>
 
-<button
-  type="button"
-  class="add-btn"
-  [disabled]="!canAddToCart"
-  (click)="onAddToCart()"
->
-  {{ isUnavailable ? 'Nedostupno' : (product.priceOnRequest ? 'Pozovite nas' : 'Dodaj u korpu') }}
-</button>
+<button app-add-to-cart class="add-btn" [product]="product"></button>

@@ -1,0 +1,173 @@
+@use '../../../shared/styles/page-layout' as pl;
+@use '../../../shared/styles/text-link' as tl;
+@use '../../contact/contact-field' as f;
+
+:host {
+  display: block;
+}
+
+.card {
+  @include pl.surface-card;
+  padding: 20px 16px;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+
+  h2 {
+    font-size: 21px;
+    color: var(--forest-800);
+  }
+}
+
+.card-icon,
+.back-link svg {
+  @include f.icon-stroke(currentColor);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--forest-700);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.thumb {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.main,
+.amounts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--forest-800);
+}
+
+.size,
+.qty {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.amounts {
+  align-items: flex-end;
+  white-space: nowrap;
+}
+
+.price {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--forest-800);
+
+  &.sale {
+    color: var(--sale-price-compact);
+  }
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  @include tl.text-link-color;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--forest-800);
+}
+
+.total-amount {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+
+  @include tl.text-link;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: inherit;
+  }
+}
+
+@media (max-width: 1023px) {
+  .collapsed .extra {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 24px;
+  }
+
+  .line {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+
+  .thumb {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toggle {
+    display: none;
+  }
+}

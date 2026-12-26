@@ -13,5 +13,6 @@ public static class AdminNotificationsEndpoints
 
     private static async Task<IResult> GetSummary(VetCareDbContext db) =>
         Results.Ok(new AdminNotificationsSummaryDto(
-            await AdminMessagesEndpoints.CountUnreadAsync(db)));
+            await AdminMessagesEndpoints.CountUnreadAsync(db),
+            await AdminOrdersEndpoints.CountNewAsync(db)));
 }

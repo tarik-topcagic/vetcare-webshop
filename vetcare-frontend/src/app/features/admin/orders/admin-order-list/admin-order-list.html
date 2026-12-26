@@ -1,0 +1,80 @@
+<div class="table-wrap">
+  <table class="orders-table">
+    <caption class="visually-hidden">Narudžbe, najnovije prve</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="col-fit">Datum</th>
+        <th scope="col" class="col-fit">Broj</th>
+        <th scope="col">Kupac</th>
+        <th scope="col">Grad</th>
+        <th scope="col" class="col-fit col-total">Ukupno</th>
+        <th scope="col" class="col-fit">Status</th>
+        <th scope="col" class="col-fit">E-mail</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id) {
+        <tr [class.is-new]="item.status === 'Nova'" (click)="onRowClick($event, item)">
+          <td class="col-fit col-date">
+            <time [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>
+          </td>
+          <td class="col-fit">
+            <a class="order-link" [routerLink]="['/admin/narudzbe', item.id]" [queryParams]="{ returnTo: returnTo() }">
+              @if (item.status === 'Nova') {
+                <span class="new-dot" aria-hidden="true"></span>
+                <span class="visually-hidden">Nova: </span>
+              }
+              {{ item.orderNumber }}
+            </a>
+          </td>
+          <td>
+            <span class="customer">{{ item.customerName }}</span>
+            <span class="meta">{{ linesLabel(item.lineCount) }} · {{ piecesLabel(item.pieceCount) }}</span>
+          </td>
+          <td class="col-city">{{ item.city }}</td>
+          <td class="col-fit col-total">{{ formatPrice(item.total) }}</td>
+          <td class="col-fit"><app-order-status-chip [status]="item.status" /></td>
+          <td class="col-fit">
+            <app-order-email-state [owner]="item.ownerEmail" [customer]="item.customerEmail" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<ul class="order-cards">
+  @for (item of items(); track item.id) {
+    <li>
+      <a
+        class="order-card"
+        [class.is-new]="item.status === 'Nova'"
+        [routerLink]="['/admin/narudzbe', item.id]"
+        [queryParams]="{ returnTo: returnTo() }"
+      >
+        <span class="card-top">
+          <span class="order-number">
+            @if (item.status === 'Nova') {
+              <span class="new-dot" aria-hidden="true"></span>
+              <span class="visually-hidden">Nova: </span>
+            }
+            {{ item.orderNumber }}
+          </span>
+          <span class="card-total">{{ formatPrice(item.total) }}</span>
+        </span>
+        <span class="card-customer">
+          <span class="customer">{{ item.customerName }}</span>
+          <span class="meta">{{ item.city }}</span>
+        </span>
+        <span class="card-meta">
+          <app-order-status-chip [status]="item.status" />
+          <app-order-email-state [owner]="item.ownerEmail" [customer]="item.customerEmail" />
+        </span>
+        <span class="card-foot">
+          <time [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>
+          <span>{{ linesLabel(item.lineCount) }} · {{ piecesLabel(item.pieceCount) }}</span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>

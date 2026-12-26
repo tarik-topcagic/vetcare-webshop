@@ -1,0 +1,9 @@
+@if (kind === 'total') {
+  <span class="sk sk-total"></span>
+} @else {
+  <ul>
+    @for (_ of rowList; track $index) {
+      <li><span class="sk sk-thumb"></span><span class="sk-text"><span class="sk"></span><span class="sk short"></span></span></li>
+    }
+  </ul>
+}

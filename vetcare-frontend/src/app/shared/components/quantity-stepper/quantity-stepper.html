@@ -1,0 +1,28 @@
+<button
+  type="button"
+  class="qty-btn"
+  [attr.aria-label]="'Smanji količinu za ' + name"
+  [disabled]="value <= 1"
+  (click)="step(-1)"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+</button>
+<input
+  class="qty-input"
+  type="number"
+  inputmode="numeric"
+  min="1"
+  [attr.max]="max"
+  [attr.aria-label]="'Količina za ' + name"
+  [value]="value"
+  (change)="onInput($event)"
+/>
+<button
+  type="button"
+  class="qty-btn"
+  [attr.aria-label]="'Povećaj količinu za ' + name"
+  [disabled]="value >= max"
+  (click)="step(1)"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+</button>

@@ -1,0 +1,41 @@
+<div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+
+@if (current(); as toast) {
+  <div
+    class="cart-toast"
+    [class.neutral]="toast.outcome !== 'added'"
+    [class.appeared]="appeared()"
+    [class.leaving]="leaving()"
+    (pointerenter)="onPointerEnter($event)"
+    (pointerleave)="onPointerLeave($event)"
+    (focusin)="onFocusIn($event)"
+    (focusout)="onFocusOut($event)"
+    (keydown.escape)="close()"
+  >
+    <span class="toast-icon" aria-hidden="true">
+      @if (toast.outcome === 'added') {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 13l4 4L19 7"/>
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 16v-4"/>
+          <path d="M12 8h.01"/>
+        </svg>
+      }
+    </span>
+
+    <div class="toast-body">
+      <p class="toast-title">{{ title() }}</p>
+      <p class="toast-product" [title]="label()">{{ label() }}</p>
+      <button type="button" class="toast-action" (click)="onAction()">Otvori korpu</button>
+    </div>
+
+    <button type="button" class="toast-close" aria-label="Zatvori obavijest" (click)="close()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+}

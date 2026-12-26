@@ -1,0 +1,25 @@
+@mixin primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--forest-700);
+  color: var(--cream-50);
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background-color: var(--forest-800);
+  }
+
+  &:disabled {
+    background-color: color-mix(in srgb, var(--forest-700) 45%, var(--cream-50));
+    cursor: not-allowed;
+  }
+}

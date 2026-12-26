@@ -1,0 +1,61 @@
+@use '../../../features/contact/contact-field' as f;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--gold-600) 55%, var(--cream-50));
+  border-radius: 999px;
+  background: #fff;
+}
+
+.qty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--forest-800);
+  transition: background-color 0.15s, color 0.15s;
+
+  svg {
+    @include f.icon-stroke(currentColor);
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--mint-50);
+    color: var(--forest-600);
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+    cursor: default;
+  }
+}
+
+.qty-input {
+  width: var(--qty-input-width, 40px);
+  height: 44px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  appearance: textfield;
+
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+    border-radius: 6px;
+  }
+}

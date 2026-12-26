@@ -41,6 +41,9 @@ builder.Services.AddScoped<ISalePricingService, SalePricingService>();
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection(EmailSettings.SectionName));
 builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+builder.Services.Configure<ShopSettings>(builder.Configuration.GetSection(ShopSettings.SectionName));
+builder.Services.AddSingleton<IOrderNotifier, OrderNotifier>();
+builder.Services.AddSingleton<OrderEmailResendGate>();
 
 if (builder.Configuration.GetValue<bool>("ReverseProxy:TrustForwardedHeaders"))
 {
@@ -94,9 +97,13 @@ builder.Services.AddRateLimiter(options =>
         HttpMethods.IsPost(httpContext.Request.Method)
         && httpContext.Request.Path.Equals(ContactEndpoints.Path, StringComparison.OrdinalIgnoreCase);
 
-    static PartitionedRateLimiter<HttpContext> ContactLimiter(string name, int permitLimit, TimeSpan window) =>
+    static bool IsOrderSubmit(HttpContext httpContext) =>
+        HttpMethods.IsPost(httpContext.Request.Method)
+        && httpContext.Request.Path.Equals(OrderEndpoints.Path, StringComparison.OrdinalIgnoreCase);
+
+    static PartitionedRateLimiter<HttpContext> SubmitLimiter(Func<HttpContext, bool> applies, string name, int permitLimit, TimeSpan window) =>
         PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-            IsContactSubmit(httpContext)
+            applies(httpContext)
                 ? RateLimitPartition.GetFixedWindowLimiter($"{name}:{ClientIp.Get(httpContext)}", _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = permitLimit,
@@ -106,8 +113,10 @@ builder.Services.AddRateLimiter(options =>
                 : RateLimitPartition.GetNoLimiter(string.Empty));
 
     options.GlobalLimiter = PartitionedRateLimiter.CreateChained(
-        ContactLimiter("contact-short", 3, TimeSpan.FromMinutes(15)),
-        ContactLimiter("contact-daily", 15, TimeSpan.FromDays(1)));
+        SubmitLimiter(IsContactSubmit, "contact-short", 3, TimeSpan.FromMinutes(15)),
+        SubmitLimiter(IsContactSubmit, "contact-daily", 15, TimeSpan.FromDays(1)),
+        SubmitLimiter(IsOrderSubmit, "order-short", 5, TimeSpan.FromMinutes(15)),
+        SubmitLimiter(IsOrderSubmit, "order-daily", 20, TimeSpan.FromDays(1)));
 
     options.OnRejected = async (context, token) =>
     {
@@ -125,6 +134,13 @@ builder.Services.AddRateLimiter(options =>
         {
             await context.HttpContext.Response.WriteAsJsonAsync(
                 new { error = "Poslali ste previše poruka u kratkom vremenu. Pokušajte ponovo kasnije ili nas nazovite telefonom." }, token);
+            return;
+        }
+
+        if (IsOrderSubmit(context.HttpContext))
+        {
+            await context.HttpContext.Response.WriteAsJsonAsync(
+                new { error = "Poslali ste previše narudžbi u kratkom vremenu. Pokušajte ponovo kasnije ili nas nazovite telefonom." }, token);
             return;
         }
 
@@ -206,7 +222,9 @@ app.MapAdminProductEndpoints();
 app.MapAdminProductFormEndpoints();
 app.MapAdminMessageEndpoints();
 app.MapAdminNotificationEndpoints();
+app.MapAdminOrderEndpoints();
 app.MapContactEndpoints();
+app.MapOrderEndpoints();
 
 app.MapGet("/api/weatherforecast", () =>
 {

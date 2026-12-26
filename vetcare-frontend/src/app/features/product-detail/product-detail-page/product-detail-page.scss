@@ -226,10 +226,27 @@ h1 {
   }
 }
 
+.buy-row {
+  display: flex;
+  gap: 10px;
+}
+
+.qty {
+  flex: none;
+  --qty-input-width: 44px;
+}
+
 .add-btn {
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
   min-height: 48px;
-  border-radius: var(--radius);
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  white-space: nowrap;
   background: var(--forest-700);
   color: var(--cream-50);
   font-size: 14px;
@@ -237,8 +254,18 @@ h1 {
   letter-spacing: 0.02em;
   transition: background 0.15s;
 
+  svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
   &:hover:not(:disabled) {
     background: var(--forest-800);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--forest-950);
   }
 
   &:disabled {

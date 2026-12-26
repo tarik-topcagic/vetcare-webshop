@@ -1,0 +1,81 @@
+<div
+  class="cart-drawer"
+  id="cart-drawer"
+  #root
+  [class.open]="shown()"
+  [attr.aria-hidden]="!shown()"
+  [attr.inert]="shown() ? null : ''"
+  (keydown)="onKeydown($event)"
+>
+  <div class="scrim" (click)="dismiss()"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title" (click)="onPanelClick($event)">
+    <div class="drawer-head">
+      <svg class="head-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9" cy="21" r="1" />
+        <circle cx="20" cy="21" r="1" />
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+      </svg>
+      <div class="head-title">
+        <h2 id="cart-drawer-title">Vaša korpa</h2>
+        @if (lines().length > 0) {
+          <span class="count-chip">{{ countLabel() }}</span>
+        }
+      </div>
+      <button #closeBtn type="button" class="close-btn" aria-label="Zatvori korpu" (click)="dismiss()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+      </button>
+    </div>
+
+    <p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
+
+    @if (lines().length === 0) {
+      <div class="drawer-body is-empty">
+        <app-cart-empty />
+      </div>
+    } @else {
+      <div class="drawer-body" [attr.aria-busy]="loading()">
+        @if (checkFailed()) {
+          <p class="notice" role="status">Trenutne cijene trenutno nije moguće provjeriti. Provjerit ćemo ih pri slanju narudžbe.</p>
+        }
+        @if (loading()) {
+          <app-cart-skeleton [rows]="skeletonRows()" />
+        } @else {
+          <ul class="lines">
+            @for (line of lines(); track line.item.productId; let i = $index) {
+              <li app-cart-line variant="drawer" [line]="line" (quantityChange)="setQuantity(line, $event)" (removed)="remove(line, i)"></li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="drawer-foot">
+        <div class="total-row">
+          <span>Ukupno</span>
+          @if (loading()) {
+            <app-cart-skeleton kind="total" />
+          } @else {
+            <span class="total-amount">{{ formatPrice(total()) }}</span>
+          }
+        </div>
+
+        @if (blockedCount() > 0 && !loading()) {
+          <p class="notice error">Uklonite proizvode koje nije moguće naručiti da biste nastavili.</p>
+        }
+
+        @if (canContinue() || loading()) {
+          <a class="btn-primary" routerLink="/narudzba">
+            <span>Završi narudžbu</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        } @else {
+          <button type="button" class="btn-primary" disabled>
+            <span>Završi narudžbu</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        }
+        <a class="btn-secondary" routerLink="/korpa">Pogledaj korpu</a>
+        <button type="button" class="continue-link" (click)="dismiss()">Nastavi kupovinu</button>
+      </div>
+    }
+  </div>
+</div>

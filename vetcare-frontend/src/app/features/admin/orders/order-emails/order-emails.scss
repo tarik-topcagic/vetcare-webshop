@@ -1,0 +1,92 @@
+:host {
+  display: block;
+}
+
+.section-label {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--sale);
+  border-radius: var(--radius-control);
+  background: #f7e8e5;
+  color: var(--sale);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+
+  svg {
+    flex: none;
+    margin-top: 1px;
+  }
+}
+
+.email-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.email-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px 14px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.email-label {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.email-state {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateY(-1px);
+}
+
+.is-sent .email-state {
+  color: var(--forest-700);
+}
+
+.is-failed .email-state {
+  color: var(--sale);
+  font-weight: 600;
+}
+
+.resend-btn {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 599px) {
+  .email-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resend-btn {
+    width: 100%;
+  }
+}

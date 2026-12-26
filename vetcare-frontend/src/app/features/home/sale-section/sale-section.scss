@@ -1,3 +1,5 @@
+@use '../../../shared/components/product-card/card-tokens' as t;
+
 :host {
   display: block;
 }
@@ -140,9 +142,8 @@ h2 {
 
 .h-card {
   display: flex;
-  gap: 12px;
+  flex-direction: column;
   height: 100%;
-  padding: 10px;
   background: var(--cream-50);
   border: 1.5px solid var(--line);
   border-radius: var(--radius-control);
@@ -154,6 +155,25 @@ h2 {
     border-color: var(--gold-500);
     box-shadow: 0 14px 26px rgba(10, 32, 21, 0.16);
   }
+}
+
+.h-card:has(.h-link:focus-visible) {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+.h-link {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  padding: 10px;
+  outline: none;
+}
+
+.h-add {
+  min-height: t.$btn-min-height-mobile;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 calc(var(--radius-control) - 1.5px) calc(var(--radius-control) - 1.5px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -274,17 +294,16 @@ h2 {
   background: var(--cream-50);
   border: 1px solid var(--line);
   color: var(--forest-800);
-  transition: background 0.15s, border-color 0.15s;
 
   svg {
     width: 18px;
     height: 18px;
   }
 
-  &:hover:not(:disabled) {
-    background: var(--gold-500);
-    border-color: var(--gold-500);
-    color: var(--forest-950);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      border-color: var(--forest-600);
+    }
   }
 
   &:disabled {
@@ -300,5 +319,9 @@ h2 {
 @media (min-width: 640px) {
   .rail-arrow {
     display: flex;
+  }
+
+  .h-add {
+    min-height: t.$btn-min-height;
   }
 }

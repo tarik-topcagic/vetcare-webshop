@@ -1,0 +1,41 @@
+:host {
+  display: inline-flex;
+}
+
+.email-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tone-ok {
+  color: var(--forest-700);
+}
+
+.tone-none {
+  color: var(--ink-soft);
+}
+
+.tone-warn {
+  padding: 2px 9px 2px 7px;
+  border: 1px solid var(--sale);
+  border-radius: 999px;
+  background: #f7e8e5;
+  color: var(--sale);
+  font-weight: 700;
+
+  svg {
+    flex: none;
+  }
+}

@@ -1,0 +1,54 @@
+@use '../../../shared/styles/page-layout' as pl;
+@use '../../../shared/styles/page-title' as pt;
+@use '../../../shared/styles/section-subtitle' as ss;
+@use '../../../shared/styles/text-link' as tl;
+
+:host {
+  display: block;
+  @include pl.page-layout-vars;
+}
+
+.flow-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--gold-tint-gradient);
+  padding-bottom: 56px;
+}
+
+.flow-wrap {
+  max-width: calc(1280px + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: 24px var(--page-gutter) 0;
+}
+
+.breadcrumb {
+  @include tl.breadcrumb;
+}
+
+.flow-head {
+  margin: 20px 0 24px;
+  text-align: center;
+}
+
+.title-row {
+  @include pt.title-row;
+}
+
+.title-line {
+  @include pt.title-line;
+}
+
+.flow-sub {
+  margin-top: 10px;
+  @include ss.section-subtitle;
+}
+
+@media (min-width: 860px) {
+  .flow-page {
+    padding-bottom: 72px;
+  }
+
+  .flow-head {
+    margin: 28px 0 36px;
+  }
+}

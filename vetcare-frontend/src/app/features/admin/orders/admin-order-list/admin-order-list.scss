@@ -1,0 +1,182 @@
+@use '../../../../shared/styles/text-link' as tl;
+
+:host {
+  display: block;
+}
+
+.table-wrap {
+  display: none;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    padding: 0 10px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr {
+    cursor: pointer;
+  }
+}
+
+.col-fit {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.col-total,
+.card-total {
+  text-align: right;
+  font-weight: 700;
+  color: var(--forest-800);
+  font-variant-numeric: tabular-nums;
+}
+
+.col-date,
+.card-foot {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.col-city {
+  overflow-wrap: anywhere;
+}
+
+.order-link,
+.order-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest-800);
+}
+
+.order-link {
+  min-height: 32px;
+
+  @include tl.text-link;
+}
+
+a.order-card {
+  &:hover,
+  &:active {
+    text-decoration: none;
+  }
+}
+
+.customer {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.is-new {
+  .order-link,
+  .order-number,
+  .customer {
+    font-weight: 700;
+  }
+}
+
+.new-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--forest-700);
+}
+
+.order-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+}
+
+.card-top,
+.card-meta,
+.card-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.card-top,
+.card-foot {
+  justify-content: space-between;
+}
+
+.card-top {
+  font-size: 15px;
+}
+
+.card-customer .meta {
+  font-size: 13px;
+}
+
+.is-new.order-card,
+tr.is-new {
+  background: var(--mint-50);
+}
+
+@media (hover: hover) {
+  tbody tr:hover {
+    background: var(--cream-100);
+  }
+
+  tr.is-new:hover {
+    background: var(--mint-150);
+  }
+
+  .order-card:hover {
+    border-color: var(--gold-500);
+  }
+}
+
+@media (min-width: 1024px) {
+  .table-wrap {
+    display: block;
+  }
+
+  .order-cards {
+    display: none;
+  }
+}

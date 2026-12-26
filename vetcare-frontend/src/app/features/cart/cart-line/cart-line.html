@@ -1,0 +1,56 @@
+<a class="thumb" [routerLink]="['/proizvodi', line.item.slug]" tabindex="-1" aria-hidden="true">
+  @if (line.item.imageUrl) {
+    <img [src]="line.item.imageUrl" alt="" width="80" height="80" loading="lazy" decoding="async" />
+  }
+</a>
+
+<div class="line-main">
+  <a class="line-name" [routerLink]="['/proizvodi', line.item.slug]"><span class="name-text">{{ line.item.name }}</span></a>
+  @if (line.item.packageSize) {
+    <span class="line-size">{{ line.item.packageSize }}</span>
+  }
+  @if (!line.blocked) {
+    <p class="line-price">
+      @if (line.item.oldPrice != null) {
+        <del class="old-price"><span class="visually-hidden">Stara cijena </span>{{ formatPrice(line.item.oldPrice) }}</del>
+      }
+      <span class="price" [class.sale]="line.item.oldPrice != null">
+        @if (line.item.oldPrice != null) {
+          <span class="visually-hidden">Nova cijena </span>
+        }
+        {{ formatPrice(line.item.price) }}@if (variant === 'drawer') {<span class="per-unit"> / kom</span>}
+      </span>
+    </p>
+  }
+  @switch (line.state) {
+    @case ('missing') {
+      <p class="line-notice error">Ovaj proizvod više nije dostupan u web shopu. Uklonite ga iz korpe da biste nastavili.</p>
+    }
+    @case ('unavailable') {
+      <p class="line-notice error">Ovaj proizvod trenutno nije dostupan. Uklonite ga iz korpe da biste nastavili.</p>
+    }
+    @case ('not-orderable') {
+      <p class="line-notice error">Ovaj proizvod nije moguće naručiti putem web stranice. Uklonite ga iz korpe da biste nastavili.</p>
+    }
+  }
+  @if (line.previousPrice != null && !line.blocked) {
+    <p class="line-notice">
+      Cijena je promijenjena: bila je {{ formatPrice(line.previousPrice) }}, sada je {{ formatPrice(line.item.price) }}.
+    </p>
+  }
+</div>
+
+<div class="line-actions">
+  @if (!line.blocked) {
+    <app-quantity-stepper [value]="line.item.quantity" [name]="line.item.name" (valueChange)="quantityChange.emit($event)" />
+    <p class="line-total"><span class="visually-hidden">Ukupno za stavku: </span>{{ formatPrice(line.lineTotal) }}</p>
+  }
+  <button type="button" class="remove-btn" [attr.aria-label]="'Ukloni ' + line.item.name + ' iz korpe'" (click)="removed.emit()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 6h18" />
+      <path d="M8 6V4h8v2" />
+      <path d="M19 6l-1 14H6L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  </button>
+</div>

@@ -1,0 +1,63 @@
+$z-index: 99;
+$scrim-color: rgba(10, 32, 21, 0.55);
+$enter: 380ms cubic-bezier(0.32, 0.72, 0, 1);
+$leave: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+$fade: 300ms ease-out;
+$hide-delay: 300ms;
+$panel-width: 280px;
+$panel-max-width: 85vw;
+
+@mixin frame($side: left) {
+  $offset: -100%;
+
+  @if $side == right {
+    $offset: 100%;
+  }
+
+  position: fixed;
+  inset: 0;
+  z-index: $z-index;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear $hide-delay;
+  touch-action: pan-y pinch-zoom;
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: $scrim-color;
+    opacity: 0;
+    transition: opacity $fade;
+  }
+
+  .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    #{$side}: 0;
+    transform: translate3d($offset, 0, 0);
+    transition: transform $leave;
+  }
+
+  &.open {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s linear 0s;
+
+    .scrim {
+      opacity: 1;
+      transition: opacity $fade;
+    }
+
+    .panel {
+      transform: translate3d(0, 0, 0);
+      transition: transform $enter;
+    }
+  }
+
+  &.no-transition,
+  &.no-transition .scrim,
+  &.no-transition .panel {
+    transition: none !important;
+  }
+}

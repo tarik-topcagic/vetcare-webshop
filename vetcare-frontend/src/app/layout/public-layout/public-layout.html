@@ -13,3 +13,20 @@
 </main>
 
 <app-footer />
+
+@defer (when cartDrawer.requested(); prefetch on idle) {
+  <app-cart-drawer [open]="cartDrawer.isOpen()" (closed)="onCartClosed()" />
+}
+
+@defer (on idle) {
+  <app-cart-toast />
+}
+
+@defer (on idle) {
+  <app-drawer-swipes
+    [menuOpen]="mobileMenuOpen()"
+    (menuOpened)="openMenu()"
+    (menuClosed)="onDrawerClosed()"
+    (cartClosed)="onCartClosed()"
+  />
+}

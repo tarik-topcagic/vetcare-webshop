@@ -1,0 +1,44 @@
+<section class="lines" aria-labelledby="order-lines-heading">
+  <h2 id="order-lines-heading" class="section-label">Proizvodi</h2>
+
+  <table class="lines-table">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Proizvod</span></th>
+        <th scope="col" class="num">Količina</th>
+        <th scope="col" class="num">Cijena</th>
+        <th scope="col" class="num">Ukupno</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (line of items(); track line.id) {
+        <tr>
+          <td class="col-product">
+            @if (line.productId) {
+              <a class="product-link" [routerLink]="['/admin/proizvodi', line.productId, 'uredi']">{{ line.name }}</a>
+            } @else {
+              <span class="product-name">{{ line.name }}</span>
+            }
+            @if (line.packageSize) {
+              <span class="package">{{ line.packageSize }}</span>
+            }
+          </td>
+          <td class="num" data-label="Količina">{{ line.quantity }} ×</td>
+          <td class="num" data-label="Cijena">
+            {{ formatPrice(line.unitPrice) }}
+            @if (line.isSalePrice) {
+              <span class="sale-tag">akcija</span>
+            }
+          </td>
+          <td class="num line-total" data-label="Ukupno">{{ formatPrice(line.lineTotal) }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row" colspan="3">Ukupno</th>
+        <td class="num grand-total">{{ formatPrice(total()) }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</section>

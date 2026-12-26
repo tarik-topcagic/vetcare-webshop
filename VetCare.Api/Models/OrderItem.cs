@@ -8,15 +8,17 @@ public class OrderItem
 
     public Order Order { get; set; } = null!;
 
-    /// <summary>Null if the product was later deleted - the snapshot fields
-    /// below keep the order's own record intact regardless.</summary>
     public int? ProductId { get; set; }
 
     public Product? Product { get; set; }
 
     public required string ProductNameSnapshot { get; set; }
 
+    public string? PackageSizeSnapshot { get; set; }
+
     public decimal UnitPriceSnapshot { get; set; }
+
+    public bool IsSalePrice { get; set; }
 
     public int Quantity { get; set; }
 

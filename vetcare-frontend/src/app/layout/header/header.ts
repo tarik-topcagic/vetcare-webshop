@@ -2,6 +2,7 @@ import { Component, ElementRef, EventEmitter, HostListener, Input, Output, ViewC
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
+import { CartDrawerService } from '../../core/services/cart-drawer.service';
 import { CartService } from '../../core/services/cart.service';
 import { MobileSearchComponent } from '../../shared/components/mobile-search/mobile-search';
 import { SearchSuggestionsComponent } from '../../shared/components/search-suggestions/search-suggestions';
@@ -24,12 +25,14 @@ export class HeaderComponent {
   @Output() searchClosed = new EventEmitter<void>();
 
   @ViewChild('burgerBtn') private burgerBtnRef!: ElementRef<HTMLButtonElement>;
+  @ViewChild('cartBtn') private cartBtnRef?: ElementRef<HTMLElement>;
   @ViewChild('magnifierBtn') private magnifierBtnRef!: ElementRef<HTMLButtonElement>;
   @ViewChild('searchwrapEl') private searchwrapRef!: ElementRef<HTMLElement>;
   @ViewChild('desktopSuggestions') private desktopSuggestionsRef?: SearchSuggestionsComponent;
 
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
+  protected readonly cartDrawer = inject(CartDrawerService);
 
   private scrollPending = false;
 
@@ -179,5 +182,9 @@ export class HeaderComponent {
 
   focusBurger(): void {
     this.burgerBtnRef.nativeElement.focus();
+  }
+
+  focusCart(): void {
+    this.cartBtnRef?.nativeElement.focus();
   }
 }

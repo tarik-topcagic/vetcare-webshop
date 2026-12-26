@@ -1,0 +1,48 @@
+<section class="emails" aria-labelledby="order-emails-heading">
+  <h2 id="order-emails-heading" class="section-label">E-mailovi</h2>
+
+  @if (customerMissing()) {
+    <p class="warning">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>Kupac nije dobio potvrdu narudžbe e-mailom. Kontaktirajte kupca telefonom.</span>
+    </p>
+  }
+
+  <ul class="email-list">
+    @for (row of rows(); track row.label) {
+      <li class="email-row" [class.is-sent]="row.sentAt" [class.is-failed]="!row.sentAt && row.error">
+        <span class="email-label">{{ row.label }}</span>
+        <span class="email-state">
+          <span class="status-dot" aria-hidden="true"></span>
+          @if (row.sentAt) {
+            <span>Poslano {{ formatDate(row.sentAt) }}.</span>
+          } @else if (row.error) {
+            <span>Nije poslano. Greška: {{ row.error }}</span>
+          } @else {
+            <span>Nije poslano.</span>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+
+  @if (canResend()) {
+    <button
+      type="button"
+      class="pager-btn resend-btn"
+      [disabled]="sending()"
+      [attr.aria-busy]="sending() || null"
+      (click)="resend()"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M22 2 11 13"/>
+        <path d="M22 2 15 22l-4-9-9-4 20-7z"/>
+      </svg>
+      {{ sending() ? 'Slanje…' : 'Pošalji e-mail ponovo' }}
+    </button>
+  }
+</section>

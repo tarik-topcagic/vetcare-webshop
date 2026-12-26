@@ -19,8 +19,11 @@ export class AdminDashboardPageComponent {
   protected readonly state = signal<LoadState>('loading');
   protected readonly dashboard = signal<AdminDashboard | null>(null);
   protected readonly formatPrice = formatPrice;
-  protected readonly unreadCount = inject(AdminNotificationsService).count('unreadMessages');
+  private readonly notifications = inject(AdminNotificationsService);
+  protected readonly unreadCount = this.notifications.count('unreadMessages');
   protected readonly hasUnread = computed(() => (this.unreadCount() ?? 0) > 0);
+  protected readonly newOrdersCount = this.notifications.count('newOrders');
+  protected readonly hasNewOrders = computed(() => (this.newOrdersCount() ?? 0) > 0);
 
   constructor() {
     this.load();

@@ -1,0 +1,16 @@
+<app-toast-container />
+
+<app-flow-shell
+  [heading]="result() ? 'Hvala na narudžbi' : 'Podaci za narudžbu'"
+  [subtitle]="result() ? null : 'Unesite svoje podatke kako bismo obradili vašu narudžbu'"
+  [crumbs]="crumbs"
+>
+  @if (result(); as order) {
+    <app-order-success [order]="order" [email]="confirmationEmail()" />
+  } @else {
+    <div class="checkout-layout">
+      <app-order-summary [lines]="lines()" [total]="total()" />
+      <app-checkout-form (placed)="onPlaced($event)" />
+    </div>
+  }
+</app-flow-shell>

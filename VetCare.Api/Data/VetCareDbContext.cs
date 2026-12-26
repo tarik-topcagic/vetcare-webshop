@@ -5,6 +5,8 @@ namespace VetCare.Api.Data;
 
 public class VetCareDbContext(DbContextOptions<VetCareDbContext> options) : DbContext(options)
 {
+    public const string OrderNumberSequence = "OrderNumberSequence";
+
     public DbSet<Product> Products => Set<Product>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Category> Categories => Set<Category>();
@@ -63,10 +65,28 @@ public class VetCareDbContext(DbContextOptions<VetCareDbContext> options) : DbCo
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.HasSequence<long>(OrderNumberSequence).StartsAt(1).IncrementsBy(1);
+
         modelBuilder.Entity<Order>(e =>
         {
             e.Property(o => o.TotalAmount).HasPrecision(10, 2);
+            e.Property(o => o.OrderNumber).HasMaxLength(20);
+            e.Property(o => o.CustomerName).HasMaxLength(100);
+            e.Property(o => o.CustomerPhone).HasMaxLength(25);
+            e.Property(o => o.CustomerEmail).HasMaxLength(200);
+            e.Property(o => o.Address).HasMaxLength(200);
+            e.Property(o => o.City).HasMaxLength(100);
+            e.Property(o => o.Note).HasMaxLength(1000);
+            e.Property(o => o.Status).HasMaxLength(20);
+            e.Property(o => o.OwnerEmailError).HasMaxLength(300);
+            e.Property(o => o.CustomerEmailError).HasMaxLength(300);
             e.HasIndex(o => o.OrderNumber).IsUnique();
+            e.HasIndex(o => o.CreatedAt);
+            e.HasIndex(o => o.Status);
+
+            e.ToTable(t => t.HasCheckConstraint(
+                "CK_Order_Status",
+                $"\"Status\" IN ('{OrderStatus.Nova}', '{OrderStatus.Potvrdjena}', '{OrderStatus.Realizovana}', '{OrderStatus.Otkazana}')"));
         });
 
         modelBuilder.Entity<OrderItem>(e =>

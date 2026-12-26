@@ -1,0 +1,22 @@
+<section class="success" role="status" tabindex="-1" aria-label="Narudžba je primljena">
+  <svg class="success-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M7.5 12.5l3 3 6-6.5" />
+  </svg>
+  <p class="success-text">Vaša narudžba je primljena.</p>
+  @if (order.orderNumber) {
+    <p class="order-number">Broj narudžbe: <strong>{{ order.orderNumber }}</strong></p>
+    <p class="note">Ukupno: <strong>{{ formatPrice(order.total) }}</strong></p>
+  }
+  @if (order.confirmationSent === true) {
+    <p class="note">Potvrdu narudžbe šaljemo na <strong>{{ email }}</strong>.</p>
+  }
+  <p class="note">
+    Kontaktirat ćemo vas u vezi s narudžbom. Za pitanja nazovite apoteku:
+    <a class="phone-link" [href]="phoneHref">{{ phoneDisplay }}</a>
+  </p>
+  <div class="actions">
+    <a class="btn-primary" routerLink="/proizvodi">Nastavi kupovinu</a>
+    <a class="btn-secondary" routerLink="/">Početna stranica</a>
+  </div>
+</section>

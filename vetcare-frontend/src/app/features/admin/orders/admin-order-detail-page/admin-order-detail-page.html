@@ -1,0 +1,149 @@
+<a class="back-link" [routerLink]="backTree()">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M15 18l-6-6 6-6"/>
+  </svg>
+  Sve narudžbe
+</a>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="detail-skeleton" aria-busy="true">
+      <span class="visually-hidden">Učitavanje narudžbe…</span>
+    </div>
+  }
+  @case ('not-found') {
+    <div class="empty-state">
+      <h1 class="state-title">Narudžba nije pronađena.</h1>
+      <p>Moguće je da je narudžba obrisana.</p>
+      <a class="pager-btn" [routerLink]="backTree()">Sve narudžbe</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="empty-state">
+      <h1 class="state-title">Nije moguće učitati narudžbu.</h1>
+      <button type="button" class="pager-btn" (click)="load()">Pokušaj ponovo</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (order(); as o) {
+      <article class="order-panel" aria-labelledby="order-heading">
+        <header class="order-head">
+          <div class="head-text">
+            <h1 id="order-heading">{{ o.orderNumber }}</h1>
+            <p class="order-meta">
+              <app-order-status-chip [status]="o.status" />
+              <time [attr.datetime]="o.createdAt">{{ formatDate(o.createdAt) }}</time>
+            </p>
+          </div>
+          <button type="button" class="delete-btn" [disabled]="busy() !== null" (click)="askDelete()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18"/>
+              <path d="M8 6V4h8v2"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+            </svg>
+            Obriši
+          </button>
+        </header>
+
+        <section class="block" aria-labelledby="order-status-heading">
+          <h2 id="order-status-heading" class="section-label">Status narudžbe</h2>
+          <div class="status-options" role="group" aria-labelledby="order-status-heading" [attr.aria-busy]="busy() === 'status' || null">
+            @for (s of statuses; track s) {
+              <button
+                type="button"
+                class="status-option"
+                [class.current]="o.status === s"
+                [attr.aria-pressed]="o.status === s"
+                [disabled]="busy() !== null"
+                (click)="chooseStatus(s)"
+              >
+                @if (o.status === s) {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                }
+                {{ s }}
+              </button>
+            }
+          </div>
+          @if (o.statusChangedAt) {
+            <p class="status-changed">Status promijenjen {{ formatDate(o.statusChangedAt) }}.</p>
+          }
+        </section>
+
+        <div class="info-grid">
+          <section class="block" aria-labelledby="order-customer-heading">
+            <h2 id="order-customer-heading" class="section-label">Kupac</h2>
+            <dl class="customer-list">
+              <div><dt>Ime i prezime</dt><dd>{{ o.customerName }}</dd></div>
+              <div>
+                <dt>Telefon</dt>
+                <dd>
+                  @if (telHref(); as tel) {
+                    <a [href]="tel">{{ o.customerPhone }}</a>
+                  } @else {
+                    {{ o.customerPhone }}
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>E-mail</dt>
+                <dd>
+                  @if (mailHref(); as mail) {
+                    <a [href]="mail">{{ o.customerEmail }}</a>
+                  } @else {
+                    {{ o.customerEmail }}
+                  }
+                </dd>
+              </div>
+              <div><dt>Adresa</dt><dd>{{ o.address }}</dd></div>
+              <div><dt>Grad</dt><dd>{{ o.city }}</dd></div>
+            </dl>
+          </section>
+
+          <section class="block" aria-labelledby="order-note-heading">
+            <h2 id="order-note-heading" class="section-label">Napomena</h2>
+            @if (o.note) {
+              <p class="note-text">{{ o.note }}</p>
+            } @else {
+              <p class="muted">Bez napomene.</p>
+            }
+          </section>
+        </div>
+
+        <div class="block">
+          <app-order-lines [items]="o.items" [total]="o.total" />
+        </div>
+
+        <div class="block">
+          <app-order-emails
+            [orderId]="o.id"
+            [emails]="o.emails"
+            (emailsChange)="onEmailsChange($event)"
+            (missing)="onMissing()"
+          />
+        </div>
+      </article>
+
+      <app-admin-confirm-dialog
+        #cancelDialog
+        title="Otkazati narudžbu?"
+        [message]="'Narudžba ' + o.orderNumber + ' će dobiti status Otkazana. Status možete kasnije ponovo promijeniti.'"
+        confirmLabel="Otkaži narudžbu"
+        [danger]="true"
+        [busy]="busy() === 'status'"
+        (confirmed)="confirmCancel()"
+      />
+
+      <app-admin-confirm-dialog
+        #deleteDialog
+        title="Obrisati narudžbu?"
+        [message]="'Narudžba ' + o.orderNumber + ' će biti trajno obrisana zajedno sa svim stavkama. Ova radnja se ne može poništiti.'"
+        confirmLabel="Obriši"
+        [danger]="true"
+        [busy]="busy() === 'delete'"
+        (confirmed)="confirmDelete()"
+      />
+    }
+  }
+}

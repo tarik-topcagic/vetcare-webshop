@@ -94,6 +94,41 @@ dotnet user-secrets set "Email:AppPassword" "<app password>"
 Production: set the environment variables `Email__Host`, `Email__Port`, `Email__Username`,
 `Email__From`, `Email__To` and `Email__AppPassword` (double underscore).
 
+## Orders (cart and checkout)
+
+Orders from the `/narudzba` page are posted to `POST /api/orders` and saved to the `Orders` and
+`OrderItems` tables first. Prices are always recomputed on the server (the sale price when a sale
+is active). After saving, two plain-text e-mails are sent at the same time with the same `Email`
+settings as above:
+
+- a notification to `Email:To` with the subject "Nova narudžba VC-0001";
+- a confirmation to the customer with the subject "Vaša narudžba VC-0001" (Reply-To is `Email:To`).
+
+If e-mail is not configured or sending fails, the order stays saved and the error is recorded in
+`Orders.OwnerEmailError` / `Orders.CustomerEmailError`.
+
+Order numbers (`VC-0001`, `VC-0002`, …) come from the PostgreSQL sequence `OrderNumberSequence`.
+To start again from `VC-0001` on an empty database, run
+`ALTER SEQUENCE "OrderNumberSequence" RESTART WITH 1;` after deleting all orders.
+
+Configuration section `Shop`:
+
+| Key | Meaning | Default |
+| --- | --- | --- |
+| `Shop:Phone` | Pharmacy phone number shown in the customer confirmation e-mail | `+387 61 693 222` |
+
+Production: `Shop__Phone` (double underscore).
+
+Limits: 5 orders per IP per 15 minutes, 20 per IP per day and 5 per e-mail address per day
+(HTTP 429 after that).
+
+In the admin panel, `/admin/narudzbe` lists the orders with search and status filters, and the
+detail page lets the owner change the status (Nova, Potvrđena, Realizovana, Otkazana), delete an
+order and send again the e-mails that failed or were never sent. E-mails that were already sent are
+never sent twice, and the resend action is limited to 3 times per order per hour (kept in memory,
+so it resets when the API restarts). The number of orders in status Nova is part of
+`GET /api/admin/notifications/summary` and drives the sidebar badge and the dashboard card.
+
 ## Running the app
 
 ```sh

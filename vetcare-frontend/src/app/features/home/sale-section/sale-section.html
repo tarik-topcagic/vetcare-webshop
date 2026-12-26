@@ -34,49 +34,52 @@
         <ul class="rail" #rail (scroll)="onRailScroll()">
           @for (item of items(); track item.id; let i = $index) {
             <li>
-              <a class="h-card" [routerLink]="['/proizvodi', item.slug]">
-                <span class="h-photo-frame">
-                  <span class="h-photo">
-                    @if (item.mainImageUrl) {
-                      <img
-                        [src]="item.mainImageUrl"
-                        [alt]="item.name"
-                        width="160"
-                        height="200"
-                        [attr.loading]="i < 3 ? 'eager' : 'lazy'"
-                      >
-                    } @else {
-                      <span class="no-image" aria-hidden="true"></span>
+              <div class="h-card">
+                <a class="h-link" [routerLink]="['/proizvodi', item.slug]">
+                  <span class="h-photo-frame">
+                    <span class="h-photo">
+                      @if (item.mainImageUrl) {
+                        <img
+                          [src]="item.mainImageUrl"
+                          [alt]="item.name"
+                          width="160"
+                          height="200"
+                          [attr.loading]="i < 3 ? 'eager' : 'lazy'"
+                        >
+                      } @else {
+                        <span class="no-image" aria-hidden="true"></span>
+                      }
+                    </span>
+                    @if (item.discountPercent != null) {
+                      <app-discount-badge size="md" [percent]="item.discountPercent" />
                     }
                   </span>
-                  @if (item.discountPercent != null) {
-                    <app-discount-badge size="md" [percent]="item.discountPercent" />
-                  }
-                </span>
 
-                <span class="h-info">
-                  <span class="h-name" [title]="item.name">{{ item.name }}</span>
+                  <span class="h-info">
+                    <span class="h-name" [title]="item.name">{{ item.name }}</span>
 
-                  <span class="h-bottom">
-                    <span class="h-prices">
-                      @if (item.oldPrice != null) {
-                        <del class="h-old"><span class="visually-hidden">Stara cijena </span>{{ formatPrice(item.oldPrice) }}</del>
-                      }
-                      <span class="h-price">
+                    <span class="h-bottom">
+                      <span class="h-prices">
                         @if (item.oldPrice != null) {
-                          <span class="visually-hidden">Nova cijena </span>
+                          <del class="h-old"><span class="visually-hidden">Stara cijena </span>{{ formatPrice(item.oldPrice) }}</del>
                         }
-                        {{ formatPrice(item.price!) }}
+                        <span class="h-price">
+                          @if (item.oldPrice != null) {
+                            <span class="visually-hidden">Nova cijena </span>
+                          }
+                          {{ formatPrice(item.price!) }}
+                        </span>
+                      </span>
+
+                      <span class="h-pill" [class.unavailable]="item.stockStatus === 'Nedostupno'">
+                        <span class="dot" aria-hidden="true"></span>
+                        {{ item.stockStatus }}
                       </span>
                     </span>
-
-                    <span class="h-pill" [class.unavailable]="item.stockStatus === 'Nedostupno'">
-                      <span class="dot" aria-hidden="true"></span>
-                      {{ item.stockStatus }}
-                    </span>
                   </span>
-                </span>
-              </a>
+                </a>
+                <button app-add-to-cart class="h-add" [product]="item"></button>
+              </div>
             </li>
           }
         </ul>

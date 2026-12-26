@@ -1,0 +1,29 @@
+<div class="flow-page">
+  <div class="flow-wrap">
+    <nav class="breadcrumb" aria-label="Lokacija na sajtu">
+      @for (crumb of crumbs; track crumb.label; let last = $last) {
+        @if (crumb.link && !last) {
+          <a [routerLink]="crumb.link">{{ crumb.label }}</a>
+        } @else {
+          <span [attr.aria-current]="last ? 'page' : null">{{ crumb.label }}</span>
+        }
+        @if (!last) {
+          <span aria-hidden="true">/</span>
+        }
+      }
+    </nav>
+
+    <header class="flow-head">
+      <div class="title-row">
+        <span class="title-line" aria-hidden="true"></span>
+        <h1>{{ heading }}</h1>
+        <span class="title-line" aria-hidden="true"></span>
+      </div>
+      @if (subtitle) {
+        <p class="flow-sub">{{ subtitle }}</p>
+      }
+    </header>
+
+    <ng-content />
+  </div>
+</div>

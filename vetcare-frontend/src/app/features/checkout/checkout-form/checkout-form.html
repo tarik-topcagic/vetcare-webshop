@@ -1,0 +1,168 @@
+<section class="card" aria-labelledby="checkout-form-title">
+  <div class="card-head">
+    <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="7.5" r="4" />
+      <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" />
+    </svg>
+    <h2 id="checkout-form-title">Vaši podaci</h2>
+  </div>
+
+  <form class="form" novalidate (submit)="submit($event)" [attr.aria-busy]="sending()">
+    <div class="field">
+      <label for="checkout-name">Ime i prezime <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="checkout-name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder="Unesite ime i prezime"
+        aria-required="true"
+        [attr.maxlength]="limits.name"
+        [value]="values().name"
+        [attr.aria-invalid]="invalid('name')"
+        [attr.aria-describedby]="describedBy('name')"
+        (input)="onInput('name', $event)"
+        (blur)="touch('name')"
+      />
+      @if (error('name'); as msg) {
+        <p class="field-error" id="checkout-name-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="checkout-phone">Telefon <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="checkout-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="Unesite broj telefona"
+        aria-required="true"
+        appPhoneInput
+        [attr.maxlength]="limits.phone"
+        [value]="values().phone"
+        [attr.aria-invalid]="invalid('phone')"
+        [attr.aria-describedby]="describedBy('phone')"
+        (input)="onInput('phone', $event)"
+        (blur)="touch('phone')"
+      />
+      @if (error('phone'); as msg) {
+        <p class="field-error" id="checkout-phone-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field full">
+      <label for="checkout-email">E-mail <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="checkout-email"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Unesite email adresu"
+        aria-required="true"
+        [attr.maxlength]="limits.email"
+        [value]="values().email"
+        [attr.aria-invalid]="invalid('email')"
+        [attr.aria-describedby]="describedBy('email')"
+        (input)="onInput('email', $event)"
+        (blur)="touch('email')"
+      />
+      @if (error('email'); as msg) {
+        <p class="field-error" id="checkout-email-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field full">
+      <label for="checkout-address">Adresa <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="checkout-address"
+        name="address"
+        type="text"
+        autocomplete="street-address"
+        placeholder="Unesite adresu (ulica i broj)"
+        aria-required="true"
+        [attr.maxlength]="limits.address"
+        [value]="values().address"
+        [attr.aria-invalid]="invalid('address')"
+        [attr.aria-describedby]="describedBy('address')"
+        (input)="onInput('address', $event)"
+        (blur)="touch('address')"
+      />
+      @if (error('address'); as msg) {
+        <p class="field-error" id="checkout-address-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="checkout-city">Grad <span class="req" aria-hidden="true">*</span></label>
+      <input
+        id="checkout-city"
+        name="city"
+        type="text"
+        autocomplete="address-level2"
+        placeholder="Unesite grad"
+        aria-required="true"
+        [attr.maxlength]="limits.city"
+        [value]="values().city"
+        [attr.aria-invalid]="invalid('city')"
+        [attr.aria-describedby]="describedBy('city')"
+        (input)="onInput('city', $event)"
+        (blur)="touch('city')"
+      />
+      @if (error('city'); as msg) {
+        <p class="field-error" id="checkout-city-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="checkout-note">Napomena (opcionalno)</label>
+      <textarea
+        id="checkout-note"
+        name="note"
+        rows="3"
+        placeholder="Npr. dodatne informacije uz narudžbu…"
+        [attr.maxlength]="limits.note"
+        [value]="values().note"
+        [attr.aria-invalid]="invalid('note')"
+        [attr.aria-describedby]="describedBy('note')"
+        (input)="onInput('note', $event)"
+        (blur)="touch('note')"
+      ></textarea>
+      @if (error('note'); as msg) {
+        <p class="field-error" id="checkout-note-error">{{ msg }}</p>
+      }
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="checkout-website">Web stranica</label>
+      <input
+        id="checkout-website"
+        name="website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        [value]="website()"
+        (input)="onWebsiteInput($event)"
+      />
+    </div>
+
+    <div class="full">
+      <button type="submit" class="submit" [class.is-sending]="sending()" [attr.aria-disabled]="sending() ? 'true' : null">
+        @if (sending()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Slanje narudžbe…</span>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          <span>Naruči</span>
+        }
+      </button>
+      <p class="form-note">
+        Slanjem narudžbe pristajete da vas kontaktiramo u vezi s narudžbom. Podatke koristimo samo za obradu narudžbe.
+      </p>
+    </div>
+  </form>
+</section>

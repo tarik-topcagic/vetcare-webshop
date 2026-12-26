@@ -11,7 +11,7 @@
 } @else {
   <div class="stat-row">
     @if (state() === 'loading') {
-      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+      @for (i of [1, 2, 3, 4, 5, 6, 7]; track i) {
         <div class="stat-card skeleton"></div>
       }
     } @else if (dashboard(); as d) {
@@ -88,6 +88,23 @@
         <div class="stat-text">
           <span class="stat-number">{{ unreadCount() ?? '–' }}</span>
           <span class="stat-label">Nove poruke</span>
+        </div>
+      </a>
+
+      <a
+        class="stat-card"
+        [class.tint-amber]="hasNewOrders()"
+        [class.tint-green]="!hasNewOrders()"
+        routerLink="/admin/narudzbe"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+          <path d="M3 6h18"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <div class="stat-text">
+          <span class="stat-number">{{ newOrdersCount() ?? '–' }}</span>
+          <span class="stat-label">Nove narudžbe</span>
         </div>
       </a>
     }
