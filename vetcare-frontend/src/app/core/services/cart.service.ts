@@ -7,6 +7,9 @@ export const MAX_CART_LINES = 30;
 
 export type CartAddOutcome = 'added' | 'max-quantity' | 'cart-full';
 
+const FLIGHT_FALLBACK_MS = 1500;
+const FLIGHT_PREFETCH_MS = 1500;
+
 export interface CartAddEvent {
   readonly seq: number;
   readonly at: number;
@@ -57,11 +60,13 @@ function loadFromStorage(): CartItem[] {
 export class CartService {
   private readonly _items = signal<CartItem[]>(loadFromStorage());
   private readonly _lastAdd = signal<CartAddEvent | null>(null);
+  private readonly _held = signal(0);
   private addSeq = 0;
 
   readonly items = this._items.asReadonly();
   readonly lastAdd = this._lastAdd.asReadonly();
   readonly count = computed(() => this._items().reduce((sum, item) => sum + item.quantity, 0));
+  readonly displayCount = computed(() => Math.max(0, this.count() - this._held()));
   readonly subtotal = computed(() =>
     this._items().reduce((sum, item) => sum + item.price * item.quantity, 0),
   );
@@ -73,21 +78,46 @@ export class CartService {
           this._items.set(loadFromStorage());
         }
       });
+      this.prefetchFlight();
     }
   }
 
-  add(item: Omit<CartItem, 'quantity'>, quantity = 1): CartAddOutcome {
+  private prefetchFlight(): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const warm = () => setTimeout(() => import('./cart-flight').catch(() => undefined), FLIGHT_PREFETCH_MS);
+    if (document.readyState === 'complete') warm();
+    else window.addEventListener('load', warm, { once: true });
+  }
+
+  add(item: Omit<CartItem, 'quantity'>, quantity = 1, source: Element | null = null): CartAddOutcome {
     const before = this.quantityOf(item.productId);
     const outcome = this.applyAdd(item, quantity);
+    const added = this.quantityOf(item.productId) - before;
     this._lastAdd.set({
       seq: ++this.addSeq,
       at: Date.now(),
       outcome,
-      quantity: this.quantityOf(item.productId) - before,
+      quantity: added,
       name: item.name,
       packageSize: item.packageSize ?? null,
     });
+    if (outcome === 'added' && added > 0) this.launchFlight(source, item.imageUrl, added);
     return outcome;
+  }
+
+  private launchFlight(source: Element | null, imageUrl: string | null, pieces: number): void {
+    if (typeof window === 'undefined' || document.hidden) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this._held.update((held) => held + pieces);
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      clearTimeout(fallback);
+      this._held.update((held) => Math.max(0, held - pieces));
+    };
+    const fallback = setTimeout(release, FLIGHT_FALLBACK_MS);
+    import('./cart-flight').then((m) => m.flyToCart({ source, imageUrl, onArrive: release })).catch(release);
   }
 
   private quantityOf(productId: number): number {

@@ -54,7 +54,9 @@ export class OrderEmailsComponent {
             res.ownerAttempted && res.customerAttempted ? 'E-mailovi su poslani.' : 'E-mail je poslan.',
           );
         } else {
-          this.toastService.error('E-mail nije poslan. Pokušajte kasnije ili kontaktirajte kupca telefonom.');
+          this.toastService.warning('E-mail nije poslan. Pokušajte kasnije ili kontaktirajte kupca telefonom.', {
+            duration: 8000,
+          });
         }
       },
       error: (error: unknown) => {

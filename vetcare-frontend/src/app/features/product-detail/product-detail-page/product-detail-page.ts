@@ -29,6 +29,7 @@ export class ProductDetailPageComponent {
   private readonly document = inject(DOCUMENT);
   private structuredDataScript: HTMLScriptElement | null = null;
   private canonicalLink: HTMLLinkElement | null = null;
+  private firstImage: HTMLImageElement | null = null;
 
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
@@ -111,7 +112,7 @@ export class ProductDetailPageComponent {
     this.selectedImageIndex.set(index);
   }
 
-  protected onAddToCart(): void {
+  protected onAddToCart(source: Element): void {
     const p = this.product();
     if (!p || !this.canAddToCart() || p.price == null) return;
     const outcome = this.cartService.add({
@@ -122,7 +123,7 @@ export class ProductDetailPageComponent {
       oldPrice: p.oldPrice,
       packageSize: p.packageSize,
       imageUrl: p.imageUrls[0] ?? null,
-    }, this.quantity());
+    }, this.quantity(), source);
     if (outcome !== 'cart-full') this.quantity.set(1);
   }
 
@@ -137,6 +138,7 @@ export class ProductDetailPageComponent {
     this.relatedLoading.set(true);
 
     this.removeStructuredData();
+    this.firstImage = null;
 
     this.productService.getProduct(slug).subscribe({
       next: (p) => {
@@ -144,6 +146,7 @@ export class ProductDetailPageComponent {
         this.loading.set(false);
         this.titleService.setTitle(`${p.name} – VetCare`);
         this.setStructuredData(p);
+        this.preloadFirstImage(p);
       },
       error: () => {
         this.loading.set(false);
@@ -160,6 +163,14 @@ export class ProductDetailPageComponent {
         this.relatedLoading.set(false);
       },
     });
+  }
+
+  private preloadFirstImage(p: ProductDetail): void {
+    if (p.imageUrls.length < 2) return;
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = p.imageUrls[0];
+    this.firstImage = image;
   }
 
   private availabilitySchema(status: string): string {

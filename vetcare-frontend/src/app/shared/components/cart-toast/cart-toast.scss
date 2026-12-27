@@ -33,9 +33,9 @@
     transition: opacity 200ms ease;
   }
 
-  &.neutral {
-    background: #eceee9;
-    border-top-color: var(--ink-soft);
+  &.warning {
+    background: #fcf3da;
+    border-top-color: var(--gold-500);
   }
 
   :focus-visible {
@@ -61,9 +61,9 @@
     stroke-linejoin: round;
   }
 
-  .neutral & {
-    background: #dce0d8;
-    color: var(--ink-soft);
+  .warning & {
+    background: #f5e3a8;
+    color: var(--gold-700);
   }
 }
 
@@ -133,8 +133,8 @@
     background: var(--line);
   }
 
-  .neutral & {
-    color: var(--ink-soft);
+  .warning & {
+    color: var(--gold-700);
   }
 }
 

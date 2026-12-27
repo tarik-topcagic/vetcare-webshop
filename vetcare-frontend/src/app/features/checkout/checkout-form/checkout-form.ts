@@ -146,7 +146,7 @@ export class CheckoutFormComponent {
       }
       this.serverErrors.set(mapped);
       if (itemsError) {
-        this.showError(`${itemsError} Provjerite korpu.`, 'Korpa je promijenjena');
+        this.showCartChanged(`${itemsError} Provjerite korpu.`);
         void this.router.navigate(['/korpa']);
         return;
       }
@@ -160,7 +160,7 @@ export class CheckoutFormComponent {
         problems.length === 1 && typeof problems[0]?.message === 'string'
           ? problems[0].message
           : 'Neke proizvode iz korpe nije moguće naručiti. Provjerite korpu.';
-      this.showError(message, 'Korpa je promijenjena');
+      this.showCartChanged(message);
       void this.router.navigate(['/korpa']);
       return;
     }
@@ -183,6 +183,15 @@ export class CheckoutFormComponent {
     this.toast.error(message, {
       title,
       id: 'checkout-send-error',
+      action: { label: 'Nazovi apoteku', onClick: () => window.location.assign(CONTACT_PHONE_HREF) },
+    });
+  }
+
+  private showCartChanged(message: string): void {
+    this.toast.warning(message, {
+      title: 'Korpa je promijenjena',
+      id: 'checkout-cart-rejected',
+      duration: 8000,
       action: { label: 'Nazovi apoteku', onClick: () => window.location.assign(CONTACT_PHONE_HREF) },
     });
   }

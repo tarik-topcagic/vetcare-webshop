@@ -37,7 +37,7 @@
               <div class="h-card">
                 <a class="h-link" [routerLink]="['/proizvodi', item.slug]">
                   <span class="h-photo-frame">
-                    <span class="h-photo">
+                    <span class="h-photo" #photo>
                       @if (item.mainImageUrl) {
                         <img
                           [src]="item.mainImageUrl"
@@ -78,7 +78,7 @@
                     </span>
                   </span>
                 </a>
-                <button app-add-to-cart class="h-add" [product]="item"></button>
+                <button app-add-to-cart class="h-add" [product]="item" [source]="photo"></button>
               </div>
             </li>
           }

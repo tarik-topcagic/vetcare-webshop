@@ -694,7 +694,9 @@ export class AdminProductFormPageComponent {
               }
             },
             error: () => {
-              this.toastService.error('Proizvod je sačuvan, ali slika nije učitana. Pokušajte ponovo.');
+              this.toastService.warning('Proizvod je sačuvan, ali slika nije učitana. Pokušajte ponovo.', {
+                duration: 8000,
+              });
               this.router.navigate(['/admin/proizvodi', res.product.id, 'uredi'], {
                 queryParams: { returnTo: this.returnTo },
               });

@@ -37,8 +37,11 @@
   </span>
 
   <div class="toast-body">
-    <h3 class="toast-title">{{ toast.title }}</h3>
-    <p class="toast-message">{{ toast.message }}</p>
+    @if (toast.type === 'warning') {
+      <span class="visually-hidden">{{ appeared() ? toast.title + ' ' + toast.message : '' }}</span>
+    }
+    <h3 class="toast-title" [attr.aria-hidden]="toast.type === 'warning' ? 'true' : null">{{ toast.title }}</h3>
+    <p class="toast-message" [attr.aria-hidden]="toast.type === 'warning' ? 'true' : null">{{ toast.message }}</p>
 
     @if (toast.action) {
       @if (toast.action.routerLink) {

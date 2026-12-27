@@ -37,6 +37,7 @@ export class HeaderComponent {
   private scrollPending = false;
 
   protected readonly cartCount = this.cartService.count;
+  protected readonly displayCount = this.cartService.displayCount;
   protected readonly phoneDisplay = CONTACT_PHONE_DISPLAY;
   protected readonly phoneHref = CONTACT_PHONE_HREF;
 

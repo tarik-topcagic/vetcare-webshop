@@ -1,6 +1,6 @@
 <a class="card-link" [routerLink]="['/proizvodi', product.slug]" [queryParams]="categoryContext ? { category: categoryContext } : null">
   <span class="photo-frame">
-    <span class="photo">
+    <span class="photo" #photo>
       @if (product.mainImageUrl) {
         <img
           [src]="product.mainImageUrl"
@@ -54,4 +54,4 @@
   </span>
 </a>
 
-<button app-add-to-cart class="add-btn" [product]="product"></button>
+<button app-add-to-cart class="add-btn" [product]="product" [source]="photo"></button>

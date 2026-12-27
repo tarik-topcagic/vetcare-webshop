@@ -14,6 +14,7 @@ import { CartService } from '../../../core/services/cart.service';
 })
 export class AddToCartButtonComponent {
   @Input({ required: true }) product!: ProductCardData;
+  @Input() source: Element | null = null;
 
   private readonly cartService = inject(CartService);
 
@@ -40,6 +41,6 @@ export class AddToCartButtonComponent {
       oldPrice: this.product.oldPrice,
       packageSize: this.product.packageSize,
       imageUrl: this.product.mainImageUrl,
-    });
+    }, 1, this.source);
   }
 }
