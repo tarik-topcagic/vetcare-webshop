@@ -8,7 +8,8 @@ public record AdminMessageListItemDto(
     string Preview,
     bool IsRead,
     bool EmailSent,
-    bool EmailFailed);
+    bool EmailFailed,
+    string EmailState);
 
 public record AdminMessagesResultDto(
     List<AdminMessageListItemDto> Items,
@@ -28,7 +29,8 @@ public record AdminMessageDetailDto(
     string Message,
     bool IsRead,
     DateTime? EmailSentAt,
-    string? EmailError);
+    string? EmailError,
+    string EmailState);
 
 public record AdminMessageUnreadCountDto(int UnreadCount);
 

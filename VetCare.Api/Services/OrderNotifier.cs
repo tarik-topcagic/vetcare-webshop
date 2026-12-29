@@ -3,12 +3,8 @@ using VetCare.Api.Models;
 
 namespace VetCare.Api.Services;
 
-public record OrderNotificationResult(EmailSendResult Owner, EmailSendResult Customer);
-
 public interface IOrderNotifier
 {
-    Task<OrderNotificationResult> NotifyAsync(Order order, CancellationToken cancellationToken = default);
-
     Task<EmailSendResult> SendOwnerAsync(Order order, CancellationToken cancellationToken = default);
 
     Task<EmailSendResult> SendCustomerAsync(Order order, CancellationToken cancellationToken = default);
@@ -19,21 +15,15 @@ public class OrderNotifier(
     IOptionsMonitor<EmailSettings> emailOptions,
     IOptionsMonitor<ShopSettings> shopOptions) : IOrderNotifier
 {
-    public async Task<OrderNotificationResult> NotifyAsync(Order order, CancellationToken cancellationToken = default)
-    {
-        var ownerTask = SendOwnerAsync(order, cancellationToken);
-        var customerTask = SendCustomerAsync(order, cancellationToken);
-        await Task.WhenAll(ownerTask, customerTask);
-
-        return new OrderNotificationResult(ownerTask.Result, customerTask.Result);
-    }
-
     public Task<EmailSendResult> SendOwnerAsync(Order order, CancellationToken cancellationToken = default) =>
-        SendSafeAsync(() => OrderEmailComposer.ComposeOwner(order), cancellationToken);
+        SendSafeAsync(
+            () => OrderEmailComposer.ComposeOwner(order) with { LogContext = $"narudzba {order.OrderNumber} (apoteka)" },
+            cancellationToken);
 
     public Task<EmailSendResult> SendCustomerAsync(Order order, CancellationToken cancellationToken = default) =>
         SendSafeAsync(
-            () => OrderEmailComposer.ComposeCustomer(order, shopOptions.CurrentValue.Phone, emailOptions.CurrentValue.To),
+            () => OrderEmailComposer.ComposeCustomer(order, shopOptions.CurrentValue.Phone, emailOptions.CurrentValue.To)
+                with { LogContext = $"narudzba {order.OrderNumber} (kupac)" },
             cancellationToken);
 
     private async Task<EmailSendResult> SendSafeAsync(Func<OutgoingEmail> compose, CancellationToken cancellationToken)

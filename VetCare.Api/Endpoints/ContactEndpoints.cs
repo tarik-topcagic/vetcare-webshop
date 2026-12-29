@@ -26,7 +26,8 @@ public static class ContactEndpoints
     private static async Task<IResult> Submit(
         HttpContext httpContext,
         VetCareDbContext db,
-        IEmailSender emailSender,
+        EmailQueue emailQueue,
+        IOptionsMonitor<EmailSettings> emailOptions,
         IOptions<JsonOptions> jsonOptions,
         ILoggerFactory loggerFactory)
     {
@@ -114,21 +115,23 @@ public static class ContactEndpoints
         db.ContactMessages.Add(entity);
         await db.SaveChangesAsync(CancellationToken.None);
 
-        var result = await emailSender.SendAsync(ContactEmailComposer.Compose(entity), CancellationToken.None);
+        var emailJob = EmailJob.ForContact(entity.Id);
+        if (emailQueue.TryEnqueue(emailJob, out var rejection))
+        {
+            if (await emailJob.WaitAsync(emailOptions.CurrentValue.RequestWait) is null)
+            {
+                logger.LogInformation("Kontakt poruka {MessageId}: slanje emaila se nastavlja u pozadini.", entity.Id);
+            }
 
-        if (result.Status == EmailSendStatus.Sent)
-        {
-            entity.EmailSentAt = DateTime.UtcNow;
+            return accepted;
         }
-        else
-        {
-            var error = result.Error ?? "Slanje emaila nije uspjelo.";
-            entity.EmailError = error.Length > EmailErrorMax ? error[..EmailErrorMax] : error;
-            logger.LogWarning(
-                "Kontakt poruka {MessageId} je sačuvana, ali obavijest emailom nije poslana: {EmailError}",
-                entity.Id,
-                entity.EmailError);
-        }
+
+        var error = rejection.Error ?? "Slanje emaila nije uspjelo.";
+        entity.EmailError = error.Length > EmailErrorMax ? error[..EmailErrorMax] : error;
+        logger.LogWarning(
+            "Kontakt poruka {MessageId} je sačuvana, ali obavijest emailom nije poslana: {EmailError}",
+            entity.Id,
+            entity.EmailError);
 
         try
         {

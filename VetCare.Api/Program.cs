@@ -44,6 +44,8 @@ builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
 builder.Services.Configure<ShopSettings>(builder.Configuration.GetSection(ShopSettings.SectionName));
 builder.Services.AddSingleton<IOrderNotifier, OrderNotifier>();
 builder.Services.AddSingleton<OrderEmailResendGate>();
+builder.Services.AddSingleton<EmailQueue>();
+builder.Services.AddHostedService<EmailDispatchService>();
 
 if (builder.Configuration.GetValue<bool>("ReverseProxy:TrustForwardedHeaders"))
 {

@@ -100,6 +100,11 @@
               <span class="status-dot" aria-hidden="true"></span>
               Obavijest e-mailom poslana {{ formatDate(m.emailSentAt) }}.
             </p>
+          } @else if (m.emailState === 'sending') {
+            <p class="email-line status-none">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span><span class="visually-hidden">E-mail: </span>{{ sendingText }}</span>
+            </p>
           } @else if (m.emailError) {
             <p class="email-line status-bad">
               <span class="status-dot" aria-hidden="true"></span>

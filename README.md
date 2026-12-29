@@ -77,6 +77,9 @@ Configuration section `Email`:
 | `Email:From` | Sender address; falls back to `Email:Username` when empty | empty |
 | `Email:To` | Address that receives the notifications | empty |
 | `Email:AppPassword` | Gmail app password. **Secret: never put it in any file** | — |
+| `Email:TimeoutSeconds` | Time limit for one e-mail (connect, TLS, login and send together), 5–120 | `30` |
+| `Email:RequestWaitSeconds` | How long a customer request waits for the e-mails before they continue in the background, 0–30 | `5` |
+| `Email:CheckCertificateRevocation` | Check whether the SMTP server's TLS certificate was revoked | `true` |
 
 If `Email:Username`, `Email:To` or `Email:AppPassword` is empty, sending is skipped and the
 message is saved with the error "Email nije konfigurisan.".
@@ -92,7 +95,17 @@ dotnet user-secrets set "Email:AppPassword" "<app password>"
 ```
 
 Production: set the environment variables `Email__Host`, `Email__Port`, `Email__Username`,
-`Email__From`, `Email__To` and `Email__AppPassword` (double underscore).
+`Email__From`, `Email__To` and `Email__AppPassword` (double underscore). The optional
+`Email__TimeoutSeconds`, `Email__RequestWaitSeconds` and `Email__CheckCertificateRevocation` work
+the same way.
+
+E-mails are sent by a background queue in the API (3 workers, at most 100 waiting e-mails). The
+contact form and the checkout wait at most `Email:RequestWaitSeconds` for the e-mails; slower e-mails
+keep going in the background and the result (sent time or error) is written to the database when
+it is known. Every attempt is logged with timings per phase (connect, greeting and TLS, login,
+send), without addresses, passwords or message text. When the API shuts down, an e-mail that is
+still being sent gets up to 10 seconds to finish; e-mails that have not started are recorded with
+the error "Slanje prekinuto zbog gašenja servera." and can be resent from the admin.
 
 ## Orders (cart and checkout)
 

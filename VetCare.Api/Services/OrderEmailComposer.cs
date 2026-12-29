@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using VetCare.Api.Models;
 
 namespace VetCare.Api.Services;
@@ -14,70 +13,89 @@ public static class OrderEmailComposer
             DateTime.SpecifyKind(order.CreatedAt, DateTimeKind.Utc),
             SaleDateHelper.StoreTimeZone);
         var time = localTime.ToString("dd.MM.yyyy. 'u' HH:mm", CultureInfo.InvariantCulture);
+        var subject = $"Nova narudžba {order.OrderNumber}";
 
-        var text = new StringBuilder()
-            .Append("Nova narudžba s web stranice VetCare\n\n")
-            .Append("Broj narudžbe: ").Append(order.OrderNumber).Append('\n')
-            .Append("Vrijeme: ").Append(time).Append("\n\n")
-            .Append("Kupac\n")
-            .Append("Ime i prezime: ").Append(order.CustomerName).Append('\n')
-            .Append("Telefon: ").Append(order.CustomerPhone).Append('\n')
-            .Append("Email: ").Append(order.CustomerEmail).Append('\n')
-            .Append("Adresa: ").Append(order.Address).Append('\n')
-            .Append("Grad: ").Append(order.City).Append("\n\n")
-            .Append("Proizvodi\n");
+        var document = new EmailDocument(
+            subject,
+            [
+                new EmailTitle($"Nova narudžba s web shopa {EmailLayout.Brand}"),
+                new EmailFields(null,
+                [
+                    new EmailField("Broj narudžbe", order.OrderNumber),
+                    new EmailField("Vrijeme", time),
+                ]),
+                new EmailFields("Kupac",
+                [
+                    new EmailField("Ime i prezime", order.CustomerName),
+                    new EmailField("Telefon", order.CustomerPhone, EmailSpanKind.Phone),
+                    new EmailField("Email", order.CustomerEmail, EmailSpanKind.Email),
+                    new EmailField("Adresa", order.Address),
+                    new EmailField("Grad", order.City),
+                ]),
+                Items(order, "Proizvodi", headingColon: false, numbered: true, markSale: true),
+                new EmailQuote("Napomena", string.IsNullOrEmpty(order.Note) ? Missing : order.Note),
+            ]);
 
-        var index = 1;
-        foreach (var item in order.Items)
-        {
-            text.Append(index++).Append(". ").Append(LineName(item)).Append('\n')
-                .Append("   ").Append(item.Quantity).Append(" × ").Append(FormatPrice(item.UnitPriceSnapshot))
-                .Append(" = ").Append(FormatPrice(item.LineTotal));
-            if (item.IsSalePrice)
-            {
-                text.Append(" (akcijska cijena)");
-            }
-
-            text.Append('\n');
-        }
-
-        text.Append("\nUkupno: ").Append(FormatPrice(order.TotalAmount)).Append("\n\n")
-            .Append("Napomena:\n")
-            .Append(string.IsNullOrEmpty(order.Note) ? Missing : order.Note).Append('\n');
-
-        return new OutgoingEmail(
-            Subject: $"Nova narudžba {order.OrderNumber}",
-            TextBody: text.ToString(),
-            ReplyToAddress: CustomerFieldRules.IsValidEmail(order.CustomerEmail) ? order.CustomerEmail : null,
-            ReplyToName: order.CustomerName);
+        return EmailLayout.Apply(
+            new OutgoingEmail(
+                Subject: subject,
+                TextBody: string.Empty,
+                ReplyToAddress: CustomerFieldRules.IsValidEmail(order.CustomerEmail) ? order.CustomerEmail : null,
+                ReplyToName: order.CustomerName),
+            document);
     }
 
     public static OutgoingEmail ComposeCustomer(Order order, string shopPhone, string? ownerAddress)
     {
-        var text = new StringBuilder()
-            .Append("Dobar dan,\n\n")
-            .Append("hvala na narudžbi. Primili smo vašu narudžbu broj ").Append(order.OrderNumber).Append(".\n\n")
-            .Append("Naručeni proizvodi:\n");
+        var subject = $"Vaša narudžba {order.OrderNumber}";
 
-        foreach (var item in order.Items)
-        {
-            text.Append("- ").Append(LineName(item)).Append(": ")
-                .Append(item.Quantity).Append(" × ").Append(FormatPrice(item.UnitPriceSnapshot))
-                .Append(" = ").Append(FormatPrice(item.LineTotal)).Append('\n');
-        }
+        var document = new EmailDocument(
+            subject,
+            [
+                new EmailParagraph(
+                    new EmailSpan("Poštovani/na "),
+                    new EmailSpan(order.CustomerName, EmailSpanKind.Strong),
+                    new EmailSpan(",")),
+                new EmailParagraph(
+                    new EmailSpan("uspješno smo primili Vašu narudžbu broj "),
+                    new EmailSpan(order.OrderNumber, EmailSpanKind.Strong),
+                    new EmailSpan(".")),
+                Items(order, "Naručeni proizvodi", headingColon: true, numbered: false, markSale: false),
+                new EmailParagraph(new EmailSpan("Kontaktirat ćemo vas u vezi s ovom narudžbom.")),
+                new EmailParagraph(
+                    new EmailSpan("Za pitanja nas možete nazvati na "),
+                    new EmailSpan(shopPhone, EmailSpanKind.Phone),
+                    new EmailSpan(" ili odgovoriti na ovaj email.")),
+                new EmailParagraph(new EmailSpan("Hvala Vam na narudžbi i ukazanom povjerenju.")),
+            ],
+            $"{EmailLayout.Brand} veterinarska apoteka");
 
-        text.Append("\nUkupno: ").Append(FormatPrice(order.TotalAmount)).Append("\n\n")
-            .Append("Kontaktirat ćemo vas u vezi s ovom narudžbom.\n\n")
-            .Append("Za pitanja nas možete nazvati na ").Append(shopPhone).Append(" ili odgovoriti na ovaj email.\n\n")
-            .Append("VetCare veterinarska apoteka\n");
-
-        return new OutgoingEmail(
-            Subject: $"Vaša narudžba {order.OrderNumber}",
-            TextBody: text.ToString(),
-            ReplyToAddress: string.IsNullOrWhiteSpace(ownerAddress) ? null : ownerAddress.Trim(),
-            ReplyToName: "VetCare",
-            ToAddress: order.CustomerEmail);
+        return EmailLayout.Apply(
+            new OutgoingEmail(
+                Subject: subject,
+                TextBody: string.Empty,
+                ReplyToAddress: string.IsNullOrWhiteSpace(ownerAddress) ? null : ownerAddress.Trim(),
+                ReplyToName: EmailLayout.Brand,
+                ToAddress: order.CustomerEmail),
+            document);
     }
+
+    private static EmailItems Items(Order order, string heading, bool headingColon, bool numbered, bool markSale) =>
+        new(
+            heading,
+            headingColon,
+            numbered,
+            markSale,
+            order.Items
+                .Select(item => new EmailItem(
+                    LineName(item),
+                    item.Quantity,
+                    FormatPrice(item.UnitPriceSnapshot),
+                    FormatPrice(item.LineTotal),
+                    item.IsSalePrice))
+                .ToList(),
+            "Ukupno",
+            FormatPrice(order.TotalAmount));
 
     private static string LineName(OrderItem item) =>
         string.IsNullOrEmpty(item.PackageSizeSnapshot)

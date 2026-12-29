@@ -8,42 +8,42 @@ export const routes: Routes = [
     path: '',
     component: PublicLayoutComponent,
     children: [
-      { path: '', component: HomeComponent, title: 'VetCare – Veterinarska apoteka' },
+      { path: '', component: HomeComponent, title: 'Vetcare – Veterinarska apoteka' },
       {
         path: 'o-nama',
         loadComponent: () =>
           import('./features/about/about-page/about-page').then((m) => m.AboutPageComponent),
-        title: 'O nama – VetCare',
+        title: 'O nama – Vetcare',
       },
       {
         path: 'proizvodi',
         loadComponent: () =>
           import('./features/catalog/catalog-page/catalog-page').then((m) => m.CatalogPageComponent),
-        title: 'Proizvodi – VetCare',
+        title: 'Proizvodi – Vetcare',
       },
       {
         path: 'akcije',
         loadComponent: () =>
           import('./features/catalog/catalog-page/catalog-page').then((m) => m.CatalogPageComponent),
         data: { saleMode: true },
-        title: 'Akcije – VetCare',
+        title: 'Akcije – Vetcare',
       },
       {
         path: 'kontakt',
         loadComponent: () =>
           import('./features/contact/contact-page/contact-page').then((m) => m.ContactPageComponent),
-        title: 'Kontakt – VetCare',
+        title: 'Kontakt – Vetcare',
       },
       {
         path: 'korpa',
         loadComponent: () => import('./features/cart/cart-page/cart-page').then((m) => m.CartPageComponent),
-        title: 'Korpa – VetCare',
+        title: 'Korpa – Vetcare',
       },
       {
         path: 'narudzba',
         loadComponent: () =>
           import('./features/checkout/checkout-page/checkout-page').then((m) => m.CheckoutPageComponent),
-        title: 'Podaci za narudžbu – VetCare',
+        title: 'Podaci za narudžbu – Vetcare',
       },
       {
         path: 'proizvodi/:slug',

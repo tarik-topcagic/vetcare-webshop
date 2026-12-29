@@ -2,7 +2,9 @@ export type OrderStatus = 'Nova' | 'Potvrđena' | 'Realizovana' | 'Otkazana';
 
 export const ORDER_STATUSES: readonly OrderStatus[] = ['Nova', 'Potvrđena', 'Realizovana', 'Otkazana'];
 
-export type OrderEmailState = 'sent' | 'failed' | 'none';
+export type OrderEmailState = 'sent' | 'failed' | 'none' | 'sending';
+
+export const EMAIL_SENDING_TEXT = 'Slanje u toku…';
 
 const STATUS_CLASS: Record<OrderStatus, string> = {
   Nova: 'status-new',
@@ -61,6 +63,9 @@ export interface OrderEmailSummary {
 export function orderEmailSummary(owner: OrderEmailState, customer: OrderEmailState): OrderEmailSummary {
   if (owner === 'sent' && customer === 'sent') {
     return { text: 'Poslano', detail: 'Oba e-maila su poslana.', tone: 'ok' };
+  }
+  if (owner === 'sending' || customer === 'sending') {
+    return { text: EMAIL_SENDING_TEXT, detail: 'E-mailovi za ovu narudžbu se još šalju.', tone: 'none' };
   }
   const failed = owner === 'failed' || customer === 'failed';
   const tone = failed ? 'warn' : 'none';

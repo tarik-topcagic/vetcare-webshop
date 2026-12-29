@@ -107,7 +107,9 @@ public static class OrderEndpoints
         HttpContext httpContext,
         VetCareDbContext db,
         ISalePricingService pricing,
-        IOrderNotifier notifier,
+        EmailQueue emailQueue,
+        OrderEmailResendGate emailGate,
+        IOptionsMonitor<EmailSettings> emailOptions,
         IOptions<JsonOptions> jsonOptions,
         ILoggerFactory loggerFactory)
     {
@@ -319,28 +321,35 @@ public static class OrderEndpoints
 
         logger.LogInformation("Narudžba {OrderNumber} (id {OrderId}) je sačuvana.", order.OrderNumber, order.Id);
 
-        var notification = await notifier.NotifyAsync(order, CancellationToken.None);
-        var sentAt = DateTime.UtcNow;
+        var customerSent = false;
+        var emailJob = EmailJob.ForOrder(order.Id, sendOwner: true, sendCustomer: true);
+        emailGate.MarkSending(order.Id, owner: true, customer: true);
 
-        OrderEmailTracking.ApplyOwner(order, notification.Owner, sentAt);
-        if (order.OwnerEmailError is not null)
+        if (emailQueue.TryEnqueue(emailJob, out var rejection))
         {
-            logger.LogWarning("Narudžba {OrderNumber}: obavijest vlasniku nije poslana: {EmailError}", order.OrderNumber, order.OwnerEmailError);
+            var outcome = await emailJob.WaitAsync(emailOptions.CurrentValue.RequestWait);
+            customerSent = outcome?.Customer?.Status == EmailSendStatus.Sent;
+            if (outcome is null)
+            {
+                logger.LogInformation("Narudžba {OrderNumber}: slanje e-mailova se nastavlja u pozadini.", order.OrderNumber);
+            }
         }
+        else
+        {
+            emailGate.Exit(order.Id);
+            var error = OrderEmailTracking.ErrorText(rejection);
+            order.OwnerEmailError = error;
+            order.CustomerEmailError = error;
+            logger.LogWarning("Narudžba {OrderNumber}: e-mailovi nisu stavljeni u red: {EmailError}", order.OrderNumber, error);
 
-        OrderEmailTracking.ApplyCustomer(order, notification.Customer, sentAt);
-        if (order.CustomerEmailError is not null)
-        {
-            logger.LogWarning("Narudžba {OrderNumber}: potvrda kupcu nije poslana: {EmailError}", order.OrderNumber, order.CustomerEmailError);
-        }
-
-        try
-        {
-            await db.SaveChangesAsync(CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            logger.LogWarning("Status slanja emailova za narudžbu {OrderNumber} nije sačuvan ({ExceptionType}).", order.OrderNumber, ex.GetType().Name);
+            try
+            {
+                await db.SaveChangesAsync(CancellationToken.None);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.LogWarning("Status slanja emailova za narudžbu {OrderNumber} nije sačuvan ({ExceptionType}).", order.OrderNumber, ex.GetType().Name);
+            }
         }
 
         return Results.Ok(new OrderCreatedDto(
@@ -354,7 +363,7 @@ public static class OrderEndpoints
                 i.IsSalePrice,
                 i.Quantity,
                 i.LineTotal)).ToList(),
-            notification.Customer.Status == EmailSendStatus.Sent));
+            customerSent));
     }
 
     private sealed record MergedLine(int ProductId, int Quantity);

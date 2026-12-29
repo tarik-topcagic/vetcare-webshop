@@ -34,14 +34,17 @@ public static class AdminOrdersEndpoints
         .Replace("ž", "z")
         .Replace("đ", "d");
 
-    private static AdminOrderEmailsDto ToEmails(Order order) => new(
+    private static AdminOrderEmailsDto ToEmails(Order order, OrderEmailSending sending) => new(
         order.OwnerEmailSentAt,
         order.OwnerEmailError,
         order.CustomerEmailSentAt,
-        order.CustomerEmailError);
+        order.CustomerEmailError,
+        sending.Owner && order.OwnerEmailSentAt is null,
+        sending.Customer && order.CustomerEmailSentAt is null);
 
     private static async Task<IResult> GetOrders(
         VetCareDbContext db,
+        OrderEmailResendGate gate,
         string? q,
         string? status,
         int page = 1,
@@ -123,25 +126,29 @@ public static class AdminOrdersEndpoints
             .ToListAsync();
 
         var rows = items
-            .Select(o => new AdminOrderListItemDto(
-                o.Id,
-                o.OrderNumber,
-                o.CreatedAt,
-                o.CustomerName,
-                o.City,
-                o.TotalAmount,
-                o.LineCount,
-                o.PieceCount,
-                o.Status,
-                AdminOrderEmailState.From(o.OwnerEmailSentAt, o.OwnerFailed),
-                AdminOrderEmailState.From(o.CustomerEmailSentAt, o.CustomerFailed)))
+            .Select(o =>
+            {
+                var sending = gate.GetSending(o.Id);
+                return new AdminOrderListItemDto(
+                    o.Id,
+                    o.OrderNumber,
+                    o.CreatedAt,
+                    o.CustomerName,
+                    o.City,
+                    o.TotalAmount,
+                    o.LineCount,
+                    o.PieceCount,
+                    o.Status,
+                    AdminOrderEmailState.From(o.OwnerEmailSentAt, o.OwnerFailed, sending.Owner),
+                    AdminOrderEmailState.From(o.CustomerEmailSentAt, o.CustomerFailed, sending.Customer));
+            })
             .ToList();
 
         return Results.Ok(new AdminOrdersResultDto(
             rows, total, page, pageSize, totalPages, statusCounts, await CountNewAsync(db)));
     }
 
-    private static async Task<IResult> GetOrder(int id, VetCareDbContext db)
+    private static async Task<IResult> GetOrder(int id, VetCareDbContext db, OrderEmailResendGate gate)
     {
         var order = await db.Orders
             .AsNoTracking()
@@ -175,7 +182,7 @@ public static class AdminOrdersEndpoints
                 i.IsSalePrice,
                 i.Quantity,
                 i.LineTotal)).ToList(),
-            ToEmails(order)));
+            ToEmails(order, gate.GetSending(order.Id))));
     }
 
     private static async Task<IResult> SetStatus(
@@ -227,22 +234,17 @@ public static class AdminOrdersEndpoints
         int id,
         HttpContext httpContext,
         VetCareDbContext db,
-        IOrderNotifier notifier,
+        EmailQueue emailQueue,
         OrderEmailResendGate gate,
         ILoggerFactory loggerFactory)
     {
-        var pending = await db.Orders
-            .AsNoTracking()
-            .Where(o => o.Id == id)
-            .Select(o => new { Owner = o.OwnerEmailSentAt == null, Customer = o.CustomerEmailSentAt == null })
-            .FirstOrDefaultAsync();
-
-        if (pending is null)
+        var initial = await LoadPendingAsync(db, id);
+        if (initial is null)
         {
             return Results.NotFound();
         }
 
-        if (!pending.Owner && !pending.Customer)
+        if (initial is { Owner: false, Customer: false })
         {
             return Results.Conflict(new { error = "Oba e-maila su već poslana. Nema ništa za ponovno slanje." });
         }
@@ -258,55 +260,67 @@ public static class AdminOrdersEndpoints
                     statusCode: StatusCodes.Status429TooManyRequests);
         }
 
+        var queued = false;
         try
         {
-            var order = await db.Orders
-                .Include(o => o.Items.OrderBy(i => i.Id))
-                .FirstOrDefaultAsync(o => o.Id == id);
+            var pending = await LoadPendingAsync(db, id);
+            if (pending is null)
+            {
+                return Results.NotFound();
+            }
 
+            if (pending is { Owner: false, Customer: false })
+            {
+                return Results.Conflict(new { error = "Oba e-maila su već poslana. Nema ništa za ponovno slanje." });
+            }
+
+            var job = EmailJob.ForOrder(id, pending.Owner, pending.Customer);
+            gate.MarkSending(id, pending.Owner, pending.Customer);
+            if (!emailQueue.TryEnqueue(job, out _))
+            {
+                return Results.Json(
+                    new { error = "Red za slanje e-mailova je trenutno pun. Pokušajte ponovo za minutu." },
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+
+            queued = true;
+            var outcome = await job.Completion;
+
+            var order = await db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
             if (order is null)
             {
                 return Results.NotFound();
             }
 
-            var sendOwner = order.OwnerEmailSentAt is null;
-            var sendCustomer = order.CustomerEmailSentAt is null;
-            if (!sendOwner && !sendCustomer)
-            {
-                return Results.Conflict(new { error = "Oba e-maila su već poslana. Nema ništa za ponovno slanje." });
-            }
-
-            var ownerTask = sendOwner ? notifier.SendOwnerAsync(order, CancellationToken.None) : null;
-            var customerTask = sendCustomer ? notifier.SendCustomerAsync(order, CancellationToken.None) : null;
-            await Task.WhenAll(new[] { ownerTask, customerTask }.OfType<Task<EmailSendResult>>());
-
-            var now = DateTime.UtcNow;
-            if (ownerTask is not null)
-            {
-                OrderEmailTracking.ApplyOwner(order, ownerTask.Result, now);
-            }
-
-            if (customerTask is not null)
-            {
-                OrderEmailTracking.ApplyCustomer(order, customerTask.Result, now);
-            }
-
-            await db.SaveChangesAsync(CancellationToken.None);
-
             loggerFactory.CreateLogger("VetCare.Api.AdminOrders").LogInformation(
                 "Narudžba {OrderNumber} (id {OrderId}): ponovno slanje, vlasnik {OwnerResult}, kupac {CustomerResult}.",
                 order.OrderNumber,
                 order.Id,
-                ownerTask?.Result.Status.ToString() ?? "-",
-                customerTask?.Result.Status.ToString() ?? "-");
+                outcome.Owner?.Status.ToString() ?? "-",
+                outcome.Customer?.Status.ToString() ?? "-");
 
-            return Results.Ok(new AdminOrderResendResultDto(ToEmails(order), sendOwner, sendCustomer));
+            return Results.Ok(new AdminOrderResendResultDto(
+                ToEmails(order, gate.GetSending(order.Id)),
+                pending.Owner,
+                pending.Customer));
         }
         finally
         {
-            gate.Exit(id);
+            if (!queued)
+            {
+                gate.Exit(id);
+            }
         }
     }
+
+    private sealed record PendingEmails(bool Owner, bool Customer);
+
+    private static Task<PendingEmails?> LoadPendingAsync(VetCareDbContext db, int id) =>
+        db.Orders
+            .AsNoTracking()
+            .Where(o => o.Id == id)
+            .Select(o => new PendingEmails(o.OwnerEmailSentAt == null, o.CustomerEmailSentAt == null))
+            .FirstOrDefaultAsync();
 
     private static async Task<IResult> DeleteOrder(
         int id,

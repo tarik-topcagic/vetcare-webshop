@@ -1,11 +1,14 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { AdminMessagesService } from '../../core/admin-messages.service';
 import { formatMessageDate } from '../../core/message-labels';
 import { AdminMessageDetail } from '../../core/models';
+import { EMAIL_SENDING_TEXT } from '../../core/order-labels';
 import { AdminConfirmDialogComponent } from '../../shared/admin-confirm-dialog/admin-confirm-dialog';
 
 type LoadState = 'loading' | 'error' | 'not-found' | 'ready';
@@ -13,6 +16,7 @@ type BusyAction = 'unread' | 'delete' | null;
 
 const LIST_PATH = '/admin/poruke';
 const RETURN_TO_PATTERN = /^\/admin\/poruke(\?[^#]*)?$/;
+const EMAIL_POLL_MS = 3000;
 
 @Component({
   selector: 'app-admin-message-detail-page',
@@ -27,14 +31,20 @@ export class AdminMessageDetailPageComponent {
   private readonly router = inject(Router);
   private readonly messagesService = inject(AdminMessagesService);
   private readonly toastService = inject(ToastService);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly formatDate = formatMessageDate;
+  protected readonly sendingText = EMAIL_SENDING_TEXT;
   protected readonly state = signal<LoadState>('loading');
   protected readonly message = signal<AdminMessageDetail | null>(null);
   protected readonly busy = signal<BusyAction>(null);
 
   private readonly returnTo = signal(LIST_PATH);
   private currentId = 0;
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollRequest: Subscription | null = null;
+
+  private readonly emailSending = computed(() => this.message()?.emailState === 'sending');
 
   protected readonly backTree = computed<UrlTree>(() => this.router.parseUrl(this.returnTo()));
 
@@ -49,11 +59,29 @@ export class AdminMessageDetailPageComponent {
     const m = this.message();
     if (!m?.email) return null;
     const address = encodeURIComponent(m.email).replace(/%40/g, '@');
-    const subject = encodeURIComponent(`Re: ${m.topic} – VetCare`);
+    const subject = encodeURIComponent(`Re: ${m.topic} – Vetcare`);
     return `mailto:${address}?subject=${subject}`;
   });
 
   constructor() {
+    effect(() => {
+      if (this.emailSending()) {
+        this.schedulePoll();
+      } else {
+        this.stopPoll();
+      }
+    });
+
+    const onVisibilityChange = () => {
+      this.stopPoll();
+      if (!this.document.hidden && this.emailSending()) this.pollEmail();
+    };
+    this.document.addEventListener('visibilitychange', onVisibilityChange);
+    inject(DestroyRef).onDestroy(() => {
+      this.document.removeEventListener('visibilitychange', onVisibilityChange);
+      this.stopPoll();
+    });
+
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const candidate = params.get('returnTo');
       this.returnTo.set(candidate && RETURN_TO_PATTERN.test(candidate) ? candidate : LIST_PATH);
@@ -74,6 +102,7 @@ export class AdminMessageDetailPageComponent {
 
   protected load(): void {
     const id = this.currentId;
+    this.stopPoll();
     this.state.set('loading');
 
     this.messagesService.getMessage(id).subscribe({
@@ -134,6 +163,51 @@ export class AdminMessageDetailPageComponent {
         this.handleMutationError(error, 'Greška pri brisanju. Pokušajte ponovo.');
       },
     });
+  }
+
+  private schedulePoll(): void {
+    if (this.pollTimer !== null || this.pollRequest || this.document.hidden) return;
+    this.pollTimer = setTimeout(() => {
+      this.pollTimer = null;
+      this.pollEmail();
+    }, EMAIL_POLL_MS);
+  }
+
+  private pollEmail(): void {
+    const id = this.currentId;
+    if (this.pollRequest || this.document.hidden || !this.emailSending()) return;
+
+    this.pollRequest = this.messagesService.getMessage(id).subscribe({
+      next: (fresh) => {
+        this.pollRequest = null;
+        if (id !== this.currentId) return;
+        this.message.update((m) =>
+          m?.id === fresh.id
+            ? { ...m, emailSentAt: fresh.emailSentAt, emailError: fresh.emailError, emailState: fresh.emailState }
+            : m,
+        );
+        if (this.emailSending()) this.schedulePoll();
+      },
+      error: (error: unknown) => {
+        this.pollRequest = null;
+        if (id !== this.currentId || !(error instanceof HttpErrorResponse)) return;
+        if (error.status === 404) {
+          this.toastService.error('Poruka više ne postoji.');
+          this.router.navigateByUrl(this.backTree());
+          return;
+        }
+        if (error.status !== 401) this.schedulePoll();
+      },
+    });
+  }
+
+  private stopPoll(): void {
+    if (this.pollTimer !== null) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+    this.pollRequest?.unsubscribe();
+    this.pollRequest = null;
   }
 
   private markReadSilently(id: number): void {

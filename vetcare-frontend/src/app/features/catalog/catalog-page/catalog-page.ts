@@ -25,7 +25,7 @@ const SORT_OPTIONS: SelectOption[] = [
 ];
 
 const SALE_MODE_META_DESCRIPTION =
-  'Pregledajte sve veterinarske proizvode trenutno na akciji u VetCare apoteci — gotovinski popusti na odabrane artikle.';
+  'Pregledajte sve veterinarske proizvode trenutno na akciji u Vetcare apoteci — gotovinski popusti na odabrane artikle.';
 
 @Component({
   selector: 'app-catalog-page',
@@ -119,7 +119,7 @@ export class CatalogPageComponent {
       .subscribe((res) => {
         this.result.set(res);
         this.loading.set(false);
-        this.titleService.setTitle(`${this.pageTitle()} – VetCare`);
+        this.titleService.setTitle(`${this.pageTitle()} – Vetcare`);
       });
   }
 

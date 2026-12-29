@@ -6,7 +6,7 @@ import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-sc
 import { ContactFormComponent } from '../contact-form/contact-form';
 
 const META_DESCRIPTION =
-  'Kontaktirajte VetCare veterinarsku apoteku – pošaljite nam poruku s pitanjem o proizvodu, narudžbi ili saradnji i javit ćemo vam se što prije.';
+  'Kontaktirajte Vetcare veterinarsku apoteku – pošaljite nam poruku s pitanjem o proizvodu, narudžbi ili saradnji i javit ćemo vam se što prije.';
 
 @Component({
   selector: 'app-contact-page',

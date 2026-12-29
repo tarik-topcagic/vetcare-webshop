@@ -1,4 +1,5 @@
 @use '../../shared/styles/admin-buttons' as *;
+@use '../../../../shared/styles/brand-mark' as bm;
 
 :host {
   display: block;
@@ -35,6 +36,11 @@
   align-items: center;
   gap: 10px;
   padding: 4px 6px 24px;
+
+  .mark {
+    @include bm.brand-mark(36px);
+    flex: none;
+  }
 }
 
 .brand-text {

@@ -1,4 +1,5 @@
 @use '../../shared/styles/search-input' as si;
+@use '../../shared/styles/brand-mark' as bm;
 
 :host {
   display: contents;
@@ -91,7 +92,9 @@ header {
   background: var(--forest-800);
 
   @media (min-width: 997px) {
-    top: var(--utilbar-height);
+    top: calc(var(--utilbar-height) - 2px);
+    margin-top: -2px;
+    padding-top: 2px;
   }
 }
 
@@ -111,10 +114,8 @@ header {
   flex: none;
 
   .mark {
-    width: 40px;
-    height: 40px;
+    @include bm.brand-mark(40px);
     flex: none;
-    border-radius: 50%;
   }
 
   .word {

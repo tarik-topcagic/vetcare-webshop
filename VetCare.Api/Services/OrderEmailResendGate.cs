@@ -7,6 +7,11 @@ public enum ResendGateResult
     Limited,
 }
 
+public readonly record struct OrderEmailSending(bool Owner, bool Customer)
+{
+    public static readonly OrderEmailSending None = new(false, false);
+}
+
 public sealed class OrderEmailResendGate
 {
     public const int MaxAttempts = 3;
@@ -14,7 +19,7 @@ public sealed class OrderEmailResendGate
 
     private readonly object sync = new();
     private readonly Dictionary<int, List<DateTimeOffset>> attempts = [];
-    private readonly HashSet<int> running = [];
+    private readonly Dictionary<int, OrderEmailSending> running = [];
 
     public ResendGateResult TryEnter(int orderId, out TimeSpan retryAfter)
     {
@@ -23,7 +28,7 @@ public sealed class OrderEmailResendGate
 
         lock (sync)
         {
-            if (running.Contains(orderId))
+            if (running.ContainsKey(orderId))
             {
                 return ResendGateResult.Busy;
             }
@@ -43,8 +48,24 @@ public sealed class OrderEmailResendGate
             }
 
             times.Add(now);
-            running.Add(orderId);
+            running[orderId] = OrderEmailSending.None;
             return ResendGateResult.Acquired;
+        }
+    }
+
+    public void MarkSending(int orderId, bool owner, bool customer)
+    {
+        lock (sync)
+        {
+            running[orderId] = new OrderEmailSending(owner, customer);
+        }
+    }
+
+    public OrderEmailSending GetSending(int orderId)
+    {
+        lock (sync)
+        {
+            return running.TryGetValue(orderId, out var sending) ? sending : OrderEmailSending.None;
         }
     }
 

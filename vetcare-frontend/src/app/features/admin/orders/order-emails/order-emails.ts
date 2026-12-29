@@ -9,6 +9,7 @@ interface EmailRow {
   label: string;
   sentAt: string | null;
   error: string | null;
+  inProgress: boolean;
 }
 
 @Component({
@@ -31,13 +32,26 @@ export class OrderEmailsComponent {
   protected readonly rows = computed<EmailRow[]>(() => {
     const e = this.emails();
     return [
-      { label: 'Potvrda kupcu', sentAt: e.customerEmailSentAt, error: e.customerEmailError },
-      { label: 'Obavijest apoteci', sentAt: e.ownerEmailSentAt, error: e.ownerEmailError },
+      {
+        label: 'Potvrda kupcu',
+        sentAt: e.customerEmailSentAt,
+        error: e.customerEmailError,
+        inProgress: !e.customerEmailSentAt && e.customerEmailSending,
+      },
+      {
+        label: 'Obavijest apoteci',
+        sentAt: e.ownerEmailSentAt,
+        error: e.ownerEmailError,
+        inProgress: !e.ownerEmailSentAt && e.ownerEmailSending,
+      },
     ];
   });
 
-  protected readonly customerMissing = computed(() => !this.emails().customerEmailSentAt);
-  protected readonly canResend = computed(() => this.rows().some((row) => !row.sentAt));
+  protected readonly customerMissing = computed(
+    () => !this.emails().customerEmailSentAt && !this.emails().customerEmailSending,
+  );
+  protected readonly inProgress = computed(() => this.rows().some((row) => row.inProgress));
+  protected readonly canResend = computed(() => !this.inProgress() && this.rows().some((row) => !row.sentAt));
 
   protected resend(): void {
     if (this.sending() || !this.canResend()) return;

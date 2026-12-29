@@ -5,9 +5,13 @@ public static class AdminOrderEmailState
     public const string Sent = "sent";
     public const string Failed = "failed";
     public const string NotSent = "none";
+    public const string Sending = "sending";
 
-    public static string From(DateTime? sentAt, bool failed) =>
-        sentAt is not null ? Sent : failed ? Failed : NotSent;
+    public static string From(DateTime? sentAt, bool failed, bool sending) =>
+        From(sentAt is not null, failed, sending);
+
+    public static string From(bool sent, bool failed, bool sending) =>
+        sent ? Sent : sending ? Sending : failed ? Failed : NotSent;
 }
 
 public record AdminOrderListItemDto(
@@ -46,7 +50,9 @@ public record AdminOrderEmailsDto(
     DateTime? OwnerEmailSentAt,
     string? OwnerEmailError,
     DateTime? CustomerEmailSentAt,
-    string? CustomerEmailError);
+    string? CustomerEmailError,
+    bool OwnerEmailSending,
+    bool CustomerEmailSending);
 
 public record AdminOrderDetailDto(
     int Id,

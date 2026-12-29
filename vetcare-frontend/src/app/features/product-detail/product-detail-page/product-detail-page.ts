@@ -144,7 +144,7 @@ export class ProductDetailPageComponent {
       next: (p) => {
         this.product.set(p);
         this.loading.set(false);
-        this.titleService.setTitle(`${p.name} – VetCare`);
+        this.titleService.setTitle(`${p.name} – Vetcare`);
         this.setStructuredData(p);
         this.preloadFirstImage(p);
       },

@@ -47,6 +47,8 @@ export interface AdminOrderEmails {
   ownerEmailError: string | null;
   customerEmailSentAt: string | null;
   customerEmailError: string | null;
+  ownerEmailSending: boolean;
+  customerEmailSending: boolean;
 }
 
 export interface AdminOrderDetail {

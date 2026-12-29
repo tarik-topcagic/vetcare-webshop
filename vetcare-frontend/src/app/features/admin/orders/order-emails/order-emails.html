@@ -14,12 +14,18 @@
 
   <ul class="email-list">
     @for (row of rows(); track row.label) {
-      <li class="email-row" [class.is-sent]="row.sentAt" [class.is-failed]="!row.sentAt && row.error">
+      <li
+        class="email-row"
+        [class.is-sent]="row.sentAt"
+        [class.is-failed]="!row.sentAt && !row.inProgress && row.error"
+      >
         <span class="email-label">{{ row.label }}</span>
         <span class="email-state">
           <span class="status-dot" aria-hidden="true"></span>
           @if (row.sentAt) {
             <span>Poslano {{ formatDate(row.sentAt) }}.</span>
+          } @else if (row.inProgress) {
+            <span>Slanje u toku…</span>
           } @else if (row.error) {
             <span>Nije poslano. Greška: {{ row.error }}</span>
           } @else {

@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Api.Data;
 using VetCare.Api.Dtos;
+using VetCare.Api.Services;
 
 namespace VetCare.Api.Endpoints;
 
@@ -84,6 +85,7 @@ public static class AdminMessagesEndpoints
 
     private static async Task<IResult> GetMessages(
         VetCareDbContext db,
+        EmailQueue emailQueue,
         string? q,
         bool? unread,
         int page = 1,
@@ -144,7 +146,8 @@ public static class AdminMessagesEndpoints
                 BuildPreview(r.MessageStart),
                 r.IsRead,
                 r.EmailSent,
-                r.EmailFailed))
+                r.EmailFailed,
+                EmailState(r.EmailSent, r.EmailFailed, r.Id, emailQueue)))
             .ToList();
 
         var unreadCount = await CountUnreadAsync(db);
@@ -152,7 +155,10 @@ public static class AdminMessagesEndpoints
         return Results.Ok(new AdminMessagesResultDto(items, total, page, pageSize, totalPages, unreadCount));
     }
 
-    private static async Task<IResult> GetMessage(int id, VetCareDbContext db)
+    private static string EmailState(bool sent, bool failed, int id, EmailQueue emailQueue) =>
+        AdminOrderEmailState.From(sent, failed, !sent && emailQueue.IsContactSending(id));
+
+    private static async Task<IResult> GetMessage(int id, VetCareDbContext db, EmailQueue emailQueue)
     {
         var message = await db.ContactMessages
             .AsNoTracking()
@@ -167,10 +173,19 @@ public static class AdminMessagesEndpoints
                 m.Message,
                 m.IsRead,
                 m.EmailSentAt,
-                m.EmailError))
+                m.EmailError,
+                string.Empty))
             .FirstOrDefaultAsync();
 
-        return message is null ? Results.NotFound() : Results.Ok(message);
+        if (message is null)
+        {
+            return Results.NotFound();
+        }
+
+        return Results.Ok(message with
+        {
+            EmailState = EmailState(message.EmailSentAt is not null, message.EmailError is not null, message.Id, emailQueue),
+        });
     }
 
     private static async Task<IResult> SetReadState(int id, bool isRead, VetCareDbContext db)

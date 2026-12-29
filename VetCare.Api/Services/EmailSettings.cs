@@ -16,6 +16,16 @@ public class EmailSettings
 
     public string? AppPassword { get; set; }
 
+    public int TimeoutSeconds { get; set; } = 30;
+
+    public int RequestWaitSeconds { get; set; } = 5;
+
+    public bool CheckCertificateRevocation { get; set; } = true;
+
+    public TimeSpan SmtpTimeout => TimeSpan.FromSeconds(Math.Clamp(TimeoutSeconds, 5, 120));
+
+    public TimeSpan RequestWait => TimeSpan.FromSeconds(Math.Clamp(RequestWaitSeconds, 0, 30));
+
     public bool IsConfigured =>
         !string.IsNullOrWhiteSpace(Host)
         && !string.IsNullOrWhiteSpace(Username)

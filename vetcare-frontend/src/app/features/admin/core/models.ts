@@ -1,4 +1,5 @@
 import { StockStatus } from '../../../core/models/product';
+import { OrderEmailState } from './order-labels';
 
 export interface AdminDashboardCounts {
   activeProducts: number;
@@ -182,6 +183,7 @@ export interface AdminMessageListItem {
   isRead: boolean;
   emailSent: boolean;
   emailFailed: boolean;
+  emailState: OrderEmailState;
 }
 
 export interface AdminMessagesResult {
@@ -211,6 +213,7 @@ export interface AdminMessageDetail {
   isRead: boolean;
   emailSentAt: string | null;
   emailError: string | null;
+  emailState: OrderEmailState;
 }
 
 export interface AdminMessageUnreadCount {
