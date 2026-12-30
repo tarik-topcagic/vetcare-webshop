@@ -30,6 +30,9 @@
           <td>
             <span class="customer">{{ item.customerName }}</span>
             <span class="meta">{{ linesLabel(item.lineCount) }} · {{ piecesLabel(item.pieceCount) }}</span>
+            @if (item.hasPrescriptionItems) {
+              <app-rx-chip class="rx-chip" />
+            }
           </td>
           <td class="col-city">{{ item.city }}</td>
           <td class="col-fit col-total">{{ formatPrice(item.total) }}</td>
@@ -69,6 +72,9 @@
         <span class="card-meta">
           <app-order-status-chip [status]="item.status" />
           <app-order-email-state [owner]="item.ownerEmail" [customer]="item.customerEmail" />
+          @if (item.hasPrescriptionItems) {
+            <app-rx-chip />
+          }
         </span>
         <span class="card-foot">
           <time [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>

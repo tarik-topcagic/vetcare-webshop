@@ -8,6 +8,10 @@
     <h2 id="checkout-summary-title">Vaša korpa</h2>
   </div>
 
+  @if (hasPrescription) {
+    <p app-rx-cart-notice class="notice"></p>
+  }
+
   <ul class="lines" id="checkout-summary-lines" [class.collapsed]="lines.length >= collapseFrom && !expanded()">
     @for (line of lines; track line.productId; let i = $index) {
       <li class="line" [class.extra]="i >= collapsedCount">
@@ -18,6 +22,9 @@
         </span>
         <span class="main">
           <span class="name">{{ line.name }}</span>
+          @if (line.requiresPrescription) {
+            <app-rx-badge class="line-rx" variant="compact" />
+          }
           @if (line.packageSize) {
             <span class="size">{{ line.packageSize }}</span>
           }

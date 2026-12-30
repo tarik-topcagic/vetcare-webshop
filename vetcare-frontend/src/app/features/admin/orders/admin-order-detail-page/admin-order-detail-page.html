@@ -26,6 +26,9 @@
   }
   @case ('ready') {
     @if (order(); as o) {
+      @if (o.hasPrescriptionItems) {
+        <p class="rx-warning">Narudžba sadrži proizvode na recept. Provjerite recept prije slanja.</p>
+      }
       <article class="order-panel" aria-labelledby="order-heading">
         <header class="order-head">
           <div class="head-text">

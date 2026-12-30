@@ -127,6 +127,14 @@ h1 {
   margin-bottom: 12px;
 }
 
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 16px;
+}
+
 .stock-line {
   display: flex;
   align-items: center;
@@ -134,7 +142,6 @@ h1 {
   font-size: 13px;
   font-weight: 600;
   color: var(--forest-700);
-  margin-bottom: 16px;
 
   .dot {
     width: 8px;
@@ -224,6 +231,18 @@ h1 {
 
     @include tl.text-link;
   }
+}
+
+.rx-notice {
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold-500);
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--gold-700);
+  background: color-mix(in srgb, var(--gold-500) 12%, var(--cream-50));
 }
 
 .buy-row {

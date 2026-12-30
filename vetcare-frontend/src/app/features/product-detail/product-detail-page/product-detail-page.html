@@ -107,9 +107,14 @@
           <span class="package-badge">{{ product()!.packageSize }}</span>
         }
 
-        <div class="stock-line" [class.unavailable]="isUnavailable()">
-          <span class="dot" aria-hidden="true"></span>
-          {{ isUnavailable() ? 'Nedostupno' : product()!.stockStatus }}
+        <div class="status-row">
+          <div class="stock-line" [class.unavailable]="isUnavailable()">
+            <span class="dot" aria-hidden="true"></span>
+            {{ isUnavailable() ? 'Nedostupno' : product()!.stockStatus }}
+          </div>
+          @if (product()!.requiresPrescription) {
+            <app-rx-badge />
+          }
         </div>
 
         <div class="price-block">
@@ -144,6 +149,10 @@
             }
           }
         </div>
+
+        @if (product()!.requiresPrescription) {
+          <p class="rx-notice">Ovaj proizvod izdaje se uz veterinarski recept. Nakon narudžbe kontaktirat ćemo vas radi provjere recepta.</p>
+        }
 
         <div class="buy-row">
           @if (canAddToCart()) {

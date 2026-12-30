@@ -6,6 +6,9 @@
 
 <div class="line-main">
   <a class="line-name" [routerLink]="['/proizvodi', line.item.slug]"><span class="name-text">{{ line.item.name }}</span></a>
+  @if (line.item.requiresPrescription) {
+    <app-rx-badge class="line-rx" variant="compact" />
+  }
   @if (line.item.packageSize) {
     <span class="line-size">{{ line.item.packageSize }}</span>
   }

@@ -16,6 +16,9 @@
       @if (product.discountPercent == null && isUnavailable) {
         <span class="stock-flag">Nedostupno</span>
       }
+      @if (product.requiresPrescription) {
+        <app-rx-badge variant="overlay" />
+      }
     </span>
     @if (product.discountPercent != null) {
       <app-discount-badge size="md" [percent]="product.discountPercent" />

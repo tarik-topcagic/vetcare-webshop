@@ -38,6 +38,7 @@ export class CartReview implements OnDestroy {
   );
   readonly total = computed(() => this.lines().reduce((sum, l) => sum + l.lineTotal, 0));
   readonly canContinue = computed(() => this.lines().length > 0 && this.blockedCount() === 0);
+  readonly hasPrescription = computed(() => this.lines().some((l) => !l.blocked && l.item.requiresPrescription === true));
 
   refresh(): void {
     this.subscription?.unsubscribe();

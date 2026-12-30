@@ -146,6 +146,9 @@
                   @if (item.brand) {
                     <span class="brand">{{ item.brand }}</span>
                   }
+                  @if (item.requiresPrescription) {
+                    <app-rx-chip class="rx-chip" />
+                  }
                 </div>
               </td>
               <td class="col-categories">
@@ -243,6 +246,9 @@
             <a class="card-name" [routerLink]="['/admin/proizvodi', item.id, 'uredi']" [queryParams]="{ returnTo: currentListUrl() }">{{ item.name }}</a>
             @if (item.brand) {
               <span class="brand">{{ item.brand }}</span>
+            }
+            @if (item.requiresPrescription) {
+              <app-rx-chip class="rx-chip" />
             }
 
             <div class="card-price-row">

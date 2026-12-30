@@ -200,6 +200,7 @@ public static class AdminProductFormEndpoints
         string StockStatus,
         bool IsActive,
         bool IsFeatured,
+        bool RequiresPrescription,
         string? ImageUrl,
         DateTime UpdatedAt);
 
@@ -225,6 +226,7 @@ public static class AdminProductFormEndpoints
                 p.StockStatus,
                 p.IsActive,
                 p.IsFeatured,
+                p.RequiresPrescription,
                 p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
                 p.UpdatedAt))
             .FirstOrDefaultAsync();
@@ -248,6 +250,7 @@ public static class AdminProductFormEndpoints
             row.StockStatus,
             row.IsActive,
             row.IsFeatured,
+            row.RequiresPrescription,
             row.ImageUrl,
             row.UpdatedAt);
     }
@@ -267,6 +270,7 @@ public static class AdminProductFormEndpoints
         product.StockStatus = req.StockStatus;
         product.IsActive = req.IsActive;
         product.IsFeatured = req.IsFeatured;
+        product.RequiresPrescription = req.RequiresPrescription;
     }
 
     private static async Task<IResult> GetProductDetail(int id, VetCareDbContext db)

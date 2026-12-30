@@ -16,7 +16,8 @@ public record ProductListItemDto(
     string StockStatus,
     string? VariantGroup,
     string? MainImageUrl,
-    List<string> Categories);
+    List<string> Categories,
+    bool RequiresPrescription);
 
 public record PagedResult<T>(
     List<T> Items,
@@ -51,7 +52,8 @@ public record ProductDetailDto(
     string Description,
     List<string> ImageUrls,
     List<ProductCategoryDto> Categories,
-    List<ProductVariantDto> Variants);
+    List<ProductVariantDto> Variants,
+    bool RequiresPrescription);
 
 public record RelatedProductDto(
     int Id,
@@ -67,6 +69,7 @@ public record RelatedProductDto(
     string? PackageSize,
     string? Brand,
     string StockStatus,
-    string? MainImageUrl);
+    string? MainImageUrl,
+    bool RequiresPrescription);
 
 public record CategoryDto(string Name, string Slug, int ProductCount);

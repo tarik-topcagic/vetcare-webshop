@@ -31,7 +31,8 @@ public static class ProductEndpoints
         string StockStatus,
         string? VariantGroup,
         string? MainImageUrl,
-        List<string> CategorySlugs);
+        List<string> CategorySlugs,
+        bool RequiresPrescription);
 
     private sealed record VariantRow(
         string Name,
@@ -180,7 +181,8 @@ public static class ProductEndpoints
                 p.StockStatus,
                 p.VariantGroup,
                 p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
-                p.ProductCategories.Select(pc => pc.Category.Slug).ToList()))
+                p.ProductCategories.Select(pc => pc.Category.Slug).ToList(),
+                p.RequiresPrescription))
             .ToListAsync();
 
         var items = rows.Select(r =>
@@ -202,7 +204,8 @@ public static class ProductEndpoints
                 r.StockStatus,
                 r.VariantGroup,
                 r.MainImageUrl,
-                r.CategorySlugs);
+                r.CategorySlugs,
+                r.RequiresPrescription);
         }).ToList();
 
         return Results.Ok(new PagedResult<ProductListItemDto>(items, totalCount, page, pageSize));
@@ -230,6 +233,7 @@ public static class ProductEndpoints
                 p.Brand,
                 p.StockStatus,
                 p.VariantGroup,
+                p.RequiresPrescription,
                 ImageUrls = p.Images.OrderBy(i => i.SortOrder).Select(i => "/product-images/" + i.FileName).ToList(),
                 Categories = p.ProductCategories.Select(pc => new ProductCategoryDto(pc.Category.Slug, pc.Category.Name)).ToList(),
             })
@@ -288,7 +292,8 @@ public static class ProductEndpoints
             row.Description,
             row.ImageUrls,
             row.Categories,
-            variants);
+            variants,
+            row.RequiresPrescription);
 
         return Results.Ok(dto);
     }
@@ -338,7 +343,8 @@ public static class ProductEndpoints
                 p.StockStatus,
                 p.VariantGroup,
                 p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
-                new List<string>()))
+                new List<string>(),
+                p.RequiresPrescription))
             .ToListAsync();
 
         var items = rows.Select(r =>
@@ -358,7 +364,8 @@ public static class ProductEndpoints
                 r.PackageSize,
                 r.Brand,
                 r.StockStatus,
-                r.MainImageUrl);
+                r.MainImageUrl,
+                r.RequiresPrescription);
         }).ToList();
 
         return Results.Ok(items);

@@ -6,5 +6,6 @@ export interface CartItem {
   oldPrice?: number | null;
   packageSize?: string | null;
   imageUrl: string | null;
+  requiresPrescription?: boolean;
   quantity: number;
 }

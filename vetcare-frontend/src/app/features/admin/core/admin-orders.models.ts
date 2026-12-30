@@ -12,6 +12,7 @@ export interface AdminOrderListItem {
   status: OrderStatus;
   ownerEmail: OrderEmailState;
   customerEmail: OrderEmailState;
+  hasPrescriptionItems: boolean;
 }
 
 export interface AdminOrdersResult {
@@ -40,6 +41,7 @@ export interface AdminOrderLine {
   isSalePrice: boolean;
   quantity: number;
   lineTotal: number;
+  requiresPrescription: boolean;
 }
 
 export interface AdminOrderEmails {
@@ -66,6 +68,7 @@ export interface AdminOrderDetail {
   total: number;
   items: AdminOrderLine[];
   emails: AdminOrderEmails;
+  hasPrescriptionItems: boolean;
 }
 
 export interface AdminOrderStatusResult {

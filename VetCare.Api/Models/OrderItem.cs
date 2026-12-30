@@ -20,6 +20,8 @@ public class OrderItem
 
     public bool IsSalePrice { get; set; }
 
+    public bool RequiresPrescription { get; set; }
+
     public int Quantity { get; set; }
 
     public decimal LineTotal { get; set; }

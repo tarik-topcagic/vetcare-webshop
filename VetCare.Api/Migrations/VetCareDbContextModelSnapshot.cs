@@ -221,6 +221,9 @@ namespace VetCare.Api.Migrations
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("RequiresPrescription")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("UnitPriceSnapshot")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
@@ -273,6 +276,9 @@ namespace VetCare.Api.Migrations
                         .HasColumnType("numeric(10,2)");
 
                     b.Property<bool>("PriceOnRequest")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RequiresPrescription")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime?>("SaleEndDate")

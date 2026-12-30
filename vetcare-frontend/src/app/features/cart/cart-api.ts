@@ -15,6 +15,7 @@ export interface CartProduct {
   packageSize: string | null;
   mainImageUrl: string | null;
   orderable: boolean;
+  requiresPrescription: boolean;
 }
 
 export type CartLineState = 'ok' | 'missing' | 'not-orderable' | 'unavailable';
@@ -65,6 +66,7 @@ export function patchesFrom(checks: readonly CartLineCheck[]) {
         oldPrice: c.product!.oldPrice,
         packageSize: c.product!.packageSize,
         imageUrl: c.product!.mainImageUrl,
+        requiresPrescription: c.product!.requiresPrescription === true,
       },
     }));
 }

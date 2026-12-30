@@ -37,6 +37,9 @@
         @if (checkFailed()) {
           <p class="notice" role="status">Trenutne cijene trenutno nije moguće provjeriti. Provjerit ćemo ih pri slanju narudžbe.</p>
         }
+        @if (hasPrescription()) {
+          <p app-rx-cart-notice class="notice"></p>
+        }
         @if (loading()) {
           <app-cart-skeleton [rows]="skeletonRows()" />
         } @else {

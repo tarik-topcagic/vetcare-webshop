@@ -41,7 +41,8 @@ public static class AdminProductsEndpoints
         string? ThumbnailUrl,
         List<string> Categories,
         bool HasCategory,
-        bool HasImage);
+        bool HasImage,
+        bool RequiresPrescription);
 
     public static void MapAdminProductEndpoints(this IEndpointRouteBuilder app)
     {
@@ -128,7 +129,8 @@ public static class AdminProductsEndpoints
                 p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
                 p.ProductCategories.Select(pc => pc.Category.Name).ToList(),
                 p.ProductCategories.Any(),
-                p.Images.Any()))
+                p.Images.Any(),
+                p.RequiresPrescription))
             .ToListAsync();
 
         var computed = rows.Select(r =>
@@ -206,7 +208,8 @@ public static class AdminProductsEndpoints
             r.IsActive,
             r.IsFeatured,
             r.Categories,
-            problems);
+            problems,
+            r.RequiresPrescription);
     }
 
     private static async Task<IResult> GetCategories(VetCareDbContext db)
@@ -265,7 +268,8 @@ public static class AdminProductsEndpoints
                 p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
                 p.ProductCategories.Select(pc => pc.Category.Name).ToList(),
                 p.ProductCategories.Any(),
-                p.Images.Any()))
+                p.Images.Any(),
+                p.RequiresPrescription))
             .FirstAsync();
 
         var now = DateTime.UtcNow;

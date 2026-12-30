@@ -69,6 +69,7 @@ export interface AdminProductListItem {
   isFeatured: boolean;
   categories: string[];
   problems: string[];
+  requiresPrescription: boolean;
 }
 
 export interface AdminProductsResult {
@@ -119,6 +120,7 @@ export interface AdminProductDetail {
   stockStatus: StockStatus;
   isActive: boolean;
   isFeatured: boolean;
+  requiresPrescription: boolean;
   imageUrl: string | null;
   updatedAt: string;
 }
@@ -138,6 +140,7 @@ export interface AdminProductSaveRequest {
   stockStatus: StockStatus;
   isActive: boolean;
   isFeatured: boolean;
+  requiresPrescription: boolean;
   updatedAt: string | null;
 }
 

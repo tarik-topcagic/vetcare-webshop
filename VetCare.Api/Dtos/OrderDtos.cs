@@ -40,4 +40,5 @@ public record CartProductDto(
     string StockStatus,
     string? PackageSize,
     string? MainImageUrl,
-    bool Orderable);
+    bool Orderable,
+    bool RequiresPrescription);

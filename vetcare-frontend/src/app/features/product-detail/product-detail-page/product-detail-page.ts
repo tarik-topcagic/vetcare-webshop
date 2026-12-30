@@ -9,6 +9,7 @@ import { DescriptionComponent } from '../../../shared/components/description/des
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card';
 import { DiscountBadgeComponent } from '../../../shared/components/discount-badge/discount-badge';
 import { QuantityStepperComponent } from '../../../shared/components/quantity-stepper/quantity-stepper';
+import { RxBadgeComponent } from '../../../shared/components/rx-badge/rx-badge';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll/reveal-on-scroll';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from '../../../shared/data/contact';
 import { formatDateBs } from '../../../shared/utils/format-date-bs';
@@ -18,7 +19,7 @@ const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
 
 @Component({
   selector: 'app-product-detail-page',
-  imports: [RouterLink, ProductCardComponent, DiscountBadgeComponent, DescriptionComponent, RevealOnScrollDirective, QuantityStepperComponent],
+  imports: [RouterLink, ProductCardComponent, DiscountBadgeComponent, DescriptionComponent, RevealOnScrollDirective, QuantityStepperComponent, RxBadgeComponent],
   templateUrl: './product-detail-page.html',
   styleUrl: './product-detail-page.scss',
 })
@@ -123,6 +124,7 @@ export class ProductDetailPageComponent {
       oldPrice: p.oldPrice,
       packageSize: p.packageSize,
       imageUrl: p.imageUrls[0] ?? null,
+      requiresPrescription: p.requiresPrescription === true,
     }, this.quantity(), source);
     if (outcome !== 'cart-full') this.quantity.set(1);
   }

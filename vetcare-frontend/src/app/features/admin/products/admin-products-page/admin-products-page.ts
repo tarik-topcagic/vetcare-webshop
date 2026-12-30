@@ -9,6 +9,7 @@ import { formatPrice } from '../../../../shared/utils/format-price';
 import { AdminProductsService } from '../../core/admin-products.service';
 import { AdminSelectComponent, AdminSelectOption } from '../../shared/admin-select/admin-select';
 import { STOCK_OPTIONS } from '../../shared/admin-select/stock-options';
+import { RxChipComponent } from '../../shared/rx-chip/rx-chip';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import {
   AdminCategory,
@@ -48,7 +49,7 @@ const SORT_OPTIONS: AdminSelectOption[] = [
 
 @Component({
   selector: 'app-admin-products-page',
-  imports: [RouterLink, AdminSelectComponent],
+  imports: [RouterLink, AdminSelectComponent, RxChipComponent],
   templateUrl: './admin-products-page.html',
   styleUrl: './admin-products-page.scss',
 })

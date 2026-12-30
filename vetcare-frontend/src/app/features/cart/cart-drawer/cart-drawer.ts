@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
+import { RxCartNoticeComponent } from '../../../shared/components/rx-badge/rx-cart-notice';
 import { trapTabKey } from '../../../shared/utils/focus-trap';
 import { formatPrice } from '../../../shared/utils/format-price';
 import { pluralBs } from '../../../shared/utils/plural-bs';
@@ -30,7 +31,7 @@ const MAX_SKELETON_ROWS = 4;
 
 @Component({
   selector: 'app-cart-drawer',
-  imports: [RouterLink, CartLineComponent, CartEmptyComponent, CartSkeletonComponent],
+  imports: [RouterLink, CartLineComponent, CartEmptyComponent, CartSkeletonComponent, RxCartNoticeComponent],
   providers: [CartReview],
   templateUrl: './cart-drawer.html',
   styleUrl: './cart-drawer.scss',
@@ -57,6 +58,7 @@ export class CartDrawerComponent implements OnChanges, OnDestroy {
   protected readonly total = this.review.total;
   protected readonly blockedCount = this.review.blockedCount;
   protected readonly canContinue = this.review.canContinue;
+  protected readonly hasPrescription = this.review.hasPrescription;
 
   protected readonly countLabel = computed(() => {
     const n = this.lines().length;

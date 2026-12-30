@@ -80,6 +80,7 @@ public static class OrderEndpoints
                 p.SaleEndDate,
                 p.StockStatus,
                 p.PackageSize,
+                p.RequiresPrescription,
                 MainImageUrl = p.Images.Where(i => i.SortOrder == 0).Select(i => "/product-images/" + i.FileName).FirstOrDefault(),
             })
             .ToListAsync();
@@ -97,7 +98,8 @@ public static class OrderEndpoints
                 r.StockStatus,
                 r.PackageSize,
                 r.MainImageUrl,
-                IsOrderable(price, r.PriceOnRequest, r.StockStatus));
+                IsOrderable(price, r.PriceOnRequest, r.StockStatus),
+                r.RequiresPrescription);
         }).ToList();
 
         return Results.Ok(items);
@@ -234,6 +236,7 @@ public static class OrderEndpoints
                 p.SaleEndDate,
                 p.StockStatus,
                 p.IsActive,
+                p.RequiresPrescription,
             })
             .ToDictionaryAsync(p => p.Id);
 
@@ -275,6 +278,7 @@ public static class OrderEndpoints
                 PackageSizeSnapshot = string.IsNullOrWhiteSpace(product.PackageSize) ? null : product.PackageSize.Trim(),
                 UnitPriceSnapshot = unitPrice.Value,
                 IsSalePrice = pricing.IsSaleActive(product.Price, product.SalePrice, product.SaleStartDate, product.SaleEndDate, now),
+                RequiresPrescription = product.RequiresPrescription,
                 Quantity = line.Quantity,
                 LineTotal = unitPrice.Value * line.Quantity,
             });

@@ -15,7 +15,7 @@ public sealed record EmailSpan(string Text, EmailSpanKind Kind = EmailSpanKind.P
 
 public sealed record EmailField(string Label, string Value, EmailSpanKind Kind = EmailSpanKind.Strong);
 
-public sealed record EmailItem(string Name, int Quantity, string UnitPrice, string LineTotal, bool IsSale);
+public sealed record EmailItem(string Name, int Quantity, string UnitPrice, string LineTotal, bool IsSale, bool RequiresPrescription = false);
 
 public abstract record EmailBlock;
 
@@ -42,6 +42,8 @@ public sealed record EmailItems(
 
 public sealed record EmailQuote(string Heading, string Text) : EmailBlock;
 
+public sealed record EmailCallout(string Text) : EmailBlock;
+
 public sealed record EmailDocument(string Title, IReadOnlyList<EmailBlock> Blocks, string? Signature = null);
 
 public sealed record EmailInlineImage(string ContentId, string FileName, string MediaType, byte[] Content);
@@ -52,6 +54,7 @@ public static class EmailLayout
 {
     public const string Brand = "Vetcare";
     public const string SaleMark = "akcijska cijena";
+    public const string PrescriptionMark = "(na recept)";
 
     private const string LogoContentId = "logo@vetcare";
     private const string LogoResource = "VetCare.Api.Email.logo.png";
@@ -68,6 +71,9 @@ public static class EmailLayout
     private const string InkSoft = "#4a5c4e";
     private const string Sale = "#a8432c";
     private const string QuoteBackground = "#faf7ef";
+    private const string CalloutBackground = "#fcf3da";
+    private const string CalloutBorder = "#c9a227";
+    private const string CalloutText = "#5c450f";
 
     private static readonly string? LogoUrl = null;
 
@@ -122,9 +128,10 @@ public static class EmailLayout
                 {
                     var amounts = $"{item.Quantity} × {item.UnitPrice} = {item.LineTotal}";
                     var sale = items.MarkSale && item.IsSale ? $" ({SaleMark})" : string.Empty;
+                    var name = item.RequiresPrescription ? $"{item.Name} {PrescriptionMark}" : item.Name;
                     text.Append('\n').Append(items.Numbered
-                        ? $"{index++}. {item.Name}\n   {amounts}{sale}"
-                        : $"- {item.Name}: {amounts}{sale}");
+                        ? $"{index++}. {name}\n   {amounts}{sale}"
+                        : $"- {name}: {amounts}{sale}");
                 }
 
                 return text.Append("\n\n").Append(items.TotalLabel).Append(": ").Append(items.Total).ToString();
@@ -132,6 +139,8 @@ public static class EmailLayout
 
             case EmailQuote quote:
                 return quote.Heading + ":\n" + quote.Text;
+            case EmailCallout callout:
+                return callout.Text;
             default:
                 return string.Empty;
         }
@@ -246,7 +255,14 @@ public static class EmailLayout
                         html.Append("<span style=\"color:").Append(InkSoft).Append(";font-weight:600;\">").Append(index++).Append(".&nbsp;</span>");
                     }
 
-                    html.Append(Encode(item.Name)).Append("</td></tr>\n")
+                    html.Append(Encode(item.Name));
+                    if (item.RequiresPrescription)
+                    {
+                        html.Append(" <span style=\"color:").Append(CalloutText).Append(";font-weight:700;white-space:nowrap;\">")
+                            .Append(Encode(PrescriptionMark)).Append("</span>");
+                    }
+
+                    html.Append("</td></tr>\n")
                         .Append("<tr><td style=\"padding:0 12px 12px 0;border-bottom:1px solid ").Append(Divider).Append(";font-size:15px;line-height:1.5;color:").Append(InkSoft).Append(";\">")
                         .Append("<span style=\"white-space:nowrap;\">").Append(item.Quantity).Append(" × ").Append(Encode(item.UnitPrice)).Append("</span>");
                     if (items.MarkSale && item.IsSale)
@@ -270,6 +286,15 @@ public static class EmailLayout
                     .Append("<td bgcolor=\"").Append(QuoteBackground).Append("\" style=\"padding:14px 16px;background-color:").Append(QuoteBackground)
                     .Append(";border-left:3px solid ").Append(GreenText).Append(";border-radius:4px;font-size:16px;line-height:1.6;color:").Append(Ink).Append(";\">")
                     .Append(Multiline(quote.Text)).Append("</td></tr></table>\n");
+                break;
+
+            case EmailCallout callout:
+                html.Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 20px;border-collapse:separate;\"><tr>")
+                    .Append("<td bgcolor=\"").Append(CalloutBackground).Append("\" style=\"padding:14px 16px;background-color:").Append(CalloutBackground)
+                    .Append(";border:1px solid ").Append(CalloutBorder).Append(";border-left:4px solid ").Append(CalloutBorder)
+                    .Append(";border-radius:6px;font-size:16px;line-height:1.55;font-weight:700;color:").Append(CalloutText).Append(";\">")
+                    .Append("<strong style=\"font-weight:700;color:").Append(CalloutText).Append(";\">")
+                    .Append(Multiline(callout.Text)).Append("</strong></td></tr></table>\n");
                 break;
         }
     }

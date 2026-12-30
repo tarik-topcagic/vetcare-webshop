@@ -4,10 +4,11 @@ import { ProductCardData } from '../../../core/models/product';
 import { formatPrice } from '../../utils/format-price';
 import { AddToCartButtonComponent } from '../add-to-cart-button/add-to-cart-button';
 import { DiscountBadgeComponent } from '../discount-badge/discount-badge';
+import { RxBadgeComponent } from '../rx-badge/rx-badge';
 
 @Component({
   selector: 'app-product-card',
-  imports: [RouterLink, DiscountBadgeComponent, AddToCartButtonComponent],
+  imports: [RouterLink, DiscountBadgeComponent, AddToCartButtonComponent, RxBadgeComponent],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss',
 })

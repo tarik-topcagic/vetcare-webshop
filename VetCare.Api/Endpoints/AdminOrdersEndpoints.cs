@@ -122,6 +122,7 @@ public static class AdminOrdersEndpoints
                 OwnerFailed = o.OwnerEmailError != null,
                 o.CustomerEmailSentAt,
                 CustomerFailed = o.CustomerEmailError != null,
+                HasPrescriptionItems = o.Items.Any(i => i.RequiresPrescription),
             })
             .ToListAsync();
 
@@ -140,7 +141,8 @@ public static class AdminOrdersEndpoints
                     o.PieceCount,
                     o.Status,
                     AdminOrderEmailState.From(o.OwnerEmailSentAt, o.OwnerFailed, sending.Owner),
-                    AdminOrderEmailState.From(o.CustomerEmailSentAt, o.CustomerFailed, sending.Customer));
+                    AdminOrderEmailState.From(o.CustomerEmailSentAt, o.CustomerFailed, sending.Customer),
+                    o.HasPrescriptionItems);
             })
             .ToList();
 
@@ -181,8 +183,10 @@ public static class AdminOrdersEndpoints
                 i.UnitPriceSnapshot,
                 i.IsSalePrice,
                 i.Quantity,
-                i.LineTotal)).ToList(),
-            ToEmails(order, gate.GetSending(order.Id))));
+                i.LineTotal,
+                i.RequiresPrescription)).ToList(),
+            ToEmails(order, gate.GetSending(order.Id)),
+            order.Items.Any(i => i.RequiresPrescription)));
     }
 
     private static async Task<IResult> SetStatus(

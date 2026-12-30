@@ -95,6 +95,7 @@ interface FormSnapshot {
   stockStatus: StockStatus;
   isActive: boolean;
   isFeatured: boolean;
+  requiresPrescription: boolean;
   hasPendingImage: boolean;
 }
 
@@ -114,6 +115,7 @@ function snapshotsEqual(a: FormSnapshot, b: FormSnapshot): boolean {
     a.stockStatus === b.stockStatus &&
     a.isActive === b.isActive &&
     a.isFeatured === b.isFeatured &&
+    a.requiresPrescription === b.requiresPrescription &&
     a.hasPendingImage === b.hasPendingImage
   );
 }
@@ -226,6 +228,7 @@ export class AdminProductFormPageComponent {
     stockStatus: this.fb.control<StockStatus>('Dostupno'),
     isActive: this.fb.control(true),
     isFeatured: this.fb.control(false),
+    requiresPrescription: this.fb.control(false),
   });
 
   private readonly formTick = toSignal(this.form.valueChanges, { initialValue: null });
@@ -414,6 +417,7 @@ export class AdminProductFormPageComponent {
       stockStatus: product.stockStatus,
       isActive: product.isActive,
       isFeatured: product.isFeatured,
+      requiresPrescription: product.requiresPrescription,
     });
     this.form.markAsPristine();
     this.baseline.set(this.buildSnapshot(this.form.getRawValue(), false));
@@ -633,6 +637,7 @@ export class AdminProductFormPageComponent {
       stockStatus: raw.stockStatus,
       isActive: raw.isActive,
       isFeatured: raw.isFeatured,
+      requiresPrescription: raw.requiresPrescription,
       hasPendingImage,
     };
   }
@@ -654,6 +659,7 @@ export class AdminProductFormPageComponent {
       stockStatus: v.stockStatus,
       isActive: v.isActive,
       isFeatured: v.isFeatured,
+      requiresPrescription: v.requiresPrescription,
       updatedAt: this.updatedAt,
     };
   }

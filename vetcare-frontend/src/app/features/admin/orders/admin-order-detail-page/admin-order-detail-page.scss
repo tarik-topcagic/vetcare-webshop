@@ -46,6 +46,18 @@
   font-size: 18px;
 }
 
+.rx-warning {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--gold-500);
+  border-radius: var(--radius-control);
+  background: #fcf3da;
+  color: #7a5c14;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
 .order-panel {
   border: 1px solid var(--line);
   border-radius: var(--radius-control);

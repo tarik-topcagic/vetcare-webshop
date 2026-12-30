@@ -41,6 +41,7 @@ export class AddToCartButtonComponent {
       oldPrice: this.product.oldPrice,
       packageSize: this.product.packageSize,
       imageUrl: this.product.mainImageUrl,
+      requiresPrescription: this.product.requiresPrescription === true,
     }, 1, this.source);
   }
 }

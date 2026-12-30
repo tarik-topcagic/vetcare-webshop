@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RxCartNoticeComponent } from '../../../shared/components/rx-badge/rx-cart-notice';
 import { ToastContainerComponent } from '../../../shared/components/toast/toast-container';
 import { formatPrice } from '../../../shared/utils/format-price';
 import { CartLineComponent, CartLineView } from '../cart-line/cart-line';
@@ -8,7 +9,7 @@ import { FlowCrumb, FlowShellComponent } from '../flow-shell/flow-shell';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [RouterLink, ToastContainerComponent, FlowShellComponent, CartLineComponent],
+  imports: [RouterLink, ToastContainerComponent, FlowShellComponent, CartLineComponent, RxCartNoticeComponent],
   providers: [CartReview],
   templateUrl: './cart-page.html',
   styleUrl: './cart-page.scss',
@@ -29,6 +30,7 @@ export class CartPageComponent {
   protected readonly orderableCount = this.review.orderableCount;
   protected readonly total = this.review.total;
   protected readonly canContinue = this.review.canContinue;
+  protected readonly hasPrescription = this.review.hasPrescription;
 
   constructor() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });

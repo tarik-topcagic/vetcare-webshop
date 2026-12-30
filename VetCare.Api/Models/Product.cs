@@ -43,6 +43,8 @@ public class Product
 
     public bool IsFeatured { get; set; }
 
+    public bool RequiresPrescription { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }

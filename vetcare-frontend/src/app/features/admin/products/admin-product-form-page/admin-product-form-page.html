@@ -194,6 +194,25 @@
               type="button"
               role="switch"
               class="switch"
+              aria-labelledby="pf-rx-label"
+              aria-describedby="pf-rx-hint"
+              [class.on]="form.controls.requiresPrescription.value"
+              [attr.aria-checked]="form.controls.requiresPrescription.value"
+              (click)="form.controls.requiresPrescription.setValue(!form.controls.requiresPrescription.value); form.controls.requiresPrescription.markAsDirty()"
+            >
+              <span class="track"><span class="thumb-dot"></span></span>
+            </button>
+            <div class="rx-text">
+              <span id="pf-rx-label">Na recept</span>
+              <p class="field-hint" id="pf-rx-hint">Proizvod se izdaje uz recept. Na webshopu je jasno označen.</p>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <button
+              type="button"
+              role="switch"
+              class="switch"
               [class.on]="form.controls.isActive.value"
               [attr.aria-checked]="form.controls.isActive.value"
               (click)="form.controls.isActive.setValue(!form.controls.isActive.value); form.controls.isActive.markAsDirty()"

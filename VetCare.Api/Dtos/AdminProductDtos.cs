@@ -18,7 +18,8 @@ public record AdminProductListItemDto(
     bool IsActive,
     bool IsFeatured,
     List<string> Categories,
-    List<string> Problems);
+    List<string> Problems,
+    bool RequiresPrescription);
 
 public record AdminProductsResultDto(
     List<AdminProductListItemDto> Items,
@@ -49,6 +50,7 @@ public record AdminProductDetailDto(
     string StockStatus,
     bool IsActive,
     bool IsFeatured,
+    bool RequiresPrescription,
     string? ImageUrl,
     DateTime UpdatedAt);
 
@@ -67,6 +69,7 @@ public record AdminProductSaveRequest(
     string StockStatus,
     bool IsActive,
     bool IsFeatured,
+    bool RequiresPrescription,
     DateTime? UpdatedAt);
 
 public record AdminProductSaveResponseDto(AdminProductDetailDto Product, string? NameWarning);

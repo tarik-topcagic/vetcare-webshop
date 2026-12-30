@@ -246,6 +246,16 @@
   }
 }
 
+.rx-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  .field-hint {
+    margin-top: 2px;
+  }
+}
+
 .switch {
   position: relative;
   display: inline-flex;

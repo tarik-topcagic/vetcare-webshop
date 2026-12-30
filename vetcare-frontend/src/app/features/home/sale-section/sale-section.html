@@ -49,6 +49,9 @@
                       } @else {
                         <span class="no-image" aria-hidden="true"></span>
                       }
+                      @if (item.requiresPrescription) {
+                        <app-rx-badge variant="overlay" />
+                      }
                     </span>
                     @if (item.discountPercent != null) {
                       <app-discount-badge size="md" [percent]="item.discountPercent" />

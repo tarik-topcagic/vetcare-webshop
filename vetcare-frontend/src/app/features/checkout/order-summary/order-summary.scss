@@ -33,6 +33,21 @@
   color: var(--forest-700);
 }
 
+.notice {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--gold-700);
+  background: color-mix(in srgb, var(--gold-500) 12%, var(--cream-50));
+}
+
+.line-rx {
+  align-self: flex-start;
+}
+
 .line {
   display: grid;
   grid-template-columns: 60px minmax(0, 1fr) auto;

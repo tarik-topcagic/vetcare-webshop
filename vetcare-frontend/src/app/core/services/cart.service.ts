@@ -40,6 +40,7 @@ function sanitize(raw: unknown): CartItem[] {
       oldPrice: typeof item.oldPrice === 'number' ? item.oldPrice : null,
       packageSize: typeof item.packageSize === 'string' ? item.packageSize : null,
       imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : null,
+      requiresPrescription: item.requiresPrescription === true,
       quantity: clampQuantity(typeof item.quantity === 'number' && Number.isFinite(item.quantity) ? item.quantity : 1),
     });
   }

@@ -25,7 +25,8 @@ public record AdminOrderListItemDto(
     int PieceCount,
     string Status,
     string OwnerEmail,
-    string CustomerEmail);
+    string CustomerEmail,
+    bool HasPrescriptionItems);
 
 public record AdminOrdersResultDto(
     List<AdminOrderListItemDto> Items,
@@ -44,7 +45,8 @@ public record AdminOrderLineDto(
     decimal UnitPrice,
     bool IsSalePrice,
     int Quantity,
-    decimal LineTotal);
+    decimal LineTotal,
+    bool RequiresPrescription);
 
 public record AdminOrderEmailsDto(
     DateTime? OwnerEmailSentAt,
@@ -68,7 +70,8 @@ public record AdminOrderDetailDto(
     string? Note,
     decimal Total,
     List<AdminOrderLineDto> Items,
-    AdminOrderEmailsDto Emails);
+    AdminOrderEmailsDto Emails,
+    bool HasPrescriptionItems);
 
 public record AdminOrderStatusRequest(string? Status);
 

@@ -7,6 +7,13 @@ public static class OrderEmailComposer
 {
     private const string Missing = "—";
 
+    public const string OwnerPrescriptionNotice = "Narudžba sadrži proizvode na recept. Provjerite recept prije slanja.";
+
+    public const string CustomerPrescriptionNotice =
+        "Narudžba sadrži proizvode koji se izdaju na recept. Molimo Vas da nam pošaljete sliku ili sken recepta odgovorom na ovaj email, ili da nam recept dostavite u originalu. Narudžbu šaljemo nakon provjere recepta.";
+
+    public static bool HasPrescriptionItems(Order order) => order.Items.Any(i => i.RequiresPrescription);
+
     public static OutgoingEmail ComposeOwner(Order order)
     {
         var localTime = TimeZoneInfo.ConvertTimeFromUtc(
@@ -18,6 +25,7 @@ public static class OrderEmailComposer
         var document = new EmailDocument(
             subject,
             [
+                .. HasPrescriptionItems(order) ? new EmailBlock[] { new EmailCallout(OwnerPrescriptionNotice) } : [],
                 new EmailTitle($"Nova narudžba s web shopa {EmailLayout.Brand}"),
                 new EmailFields(null,
                 [
@@ -48,6 +56,7 @@ public static class OrderEmailComposer
     public static OutgoingEmail ComposeCustomer(Order order, string shopPhone, string? ownerAddress)
     {
         var subject = $"Vaša narudžba {order.OrderNumber}";
+        var prescription = HasPrescriptionItems(order);
 
         var document = new EmailDocument(
             subject,
@@ -61,11 +70,12 @@ public static class OrderEmailComposer
                     new EmailSpan(order.OrderNumber, EmailSpanKind.Strong),
                     new EmailSpan(".")),
                 Items(order, "Naručeni proizvodi", headingColon: true, numbered: false, markSale: false),
-                new EmailParagraph(new EmailSpan("Kontaktirat ćemo vas u vezi s ovom narudžbom.")),
+                new EmailParagraph(new EmailSpan("Po potrebi ćemo Vas kontaktirati u vezi s ovom narudžbom.")),
+                .. prescription ? new EmailBlock[] { new EmailCallout(CustomerPrescriptionNotice) } : [],
                 new EmailParagraph(
                     new EmailSpan("Za pitanja nas možete nazvati na "),
                     new EmailSpan(shopPhone, EmailSpanKind.Phone),
-                    new EmailSpan(" ili odgovoriti na ovaj email.")),
+                    new EmailSpan(prescription ? " ili odgovoriti na ovaj email." : ".")),
                 new EmailParagraph(new EmailSpan("Hvala Vam na narudžbi i ukazanom povjerenju.")),
             ],
             $"{EmailLayout.Brand} veterinarska apoteka");
@@ -92,7 +102,8 @@ public static class OrderEmailComposer
                     item.Quantity,
                     FormatPrice(item.UnitPriceSnapshot),
                     FormatPrice(item.LineTotal),
-                    item.IsSalePrice))
+                    item.IsSalePrice,
+                    item.RequiresPrescription))
                 .ToList(),
             "Ukupno",
             FormatPrice(order.TotalAmount));

@@ -5,6 +5,7 @@ import { ProductService } from '../../../core/services/product.service';
 import { RevealOnScrollDirective } from '../../../shared/directives/reveal-on-scroll/reveal-on-scroll';
 import { DiscountBadgeComponent } from '../../../shared/components/discount-badge/discount-badge';
 import { AddToCartButtonComponent } from '../../../shared/components/add-to-cart-button/add-to-cart-button';
+import { RxBadgeComponent } from '../../../shared/components/rx-badge/rx-badge';
 import { SaleVisibilityService } from '../../../core/services/sale-visibility.service';
 import { formatPrice } from '../../../shared/utils/format-price';
 
@@ -13,7 +14,7 @@ const MAX_ITEMS = 12;
 
 @Component({
   selector: 'app-sale-section',
-  imports: [RouterLink, RevealOnScrollDirective, DiscountBadgeComponent, AddToCartButtonComponent],
+  imports: [RouterLink, RevealOnScrollDirective, DiscountBadgeComponent, AddToCartButtonComponent, RxBadgeComponent],
   templateUrl: './sale-section.html',
   styleUrl: './sale-section.scss',
 })

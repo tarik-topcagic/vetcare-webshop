@@ -17,6 +17,7 @@ export interface ProductCardData {
   brand: string | null;
   stockStatus: StockStatus;
   mainImageUrl: string | null;
+  requiresPrescription: boolean;
 }
 
 export interface ProductListItem extends ProductCardData {
@@ -63,6 +64,7 @@ export interface ProductDetail {
   imageUrls: string[];
   categories: ProductCategory[];
   variants: ProductVariant[];
+  requiresPrescription: boolean;
 }
 
 export type RelatedProduct = ProductCardData;

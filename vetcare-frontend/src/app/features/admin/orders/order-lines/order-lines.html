@@ -19,6 +19,9 @@
             } @else {
               <span class="product-name">{{ line.name }}</span>
             }
+            @if (line.requiresPrescription) {
+              <app-rx-chip class="rx-chip" />
+            }
             @if (line.packageSize) {
               <span class="package">{{ line.packageSize }}</span>
             }

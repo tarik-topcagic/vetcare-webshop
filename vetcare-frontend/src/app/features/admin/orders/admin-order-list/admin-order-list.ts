@@ -6,10 +6,11 @@ import { formatMessageDate } from '../../core/message-labels';
 import { linesLabel, piecesLabel } from '../../core/order-labels';
 import { OrderEmailStateComponent } from '../order-email-state/order-email-state';
 import { OrderStatusChipComponent } from '../order-status-chip/order-status-chip';
+import { RxChipComponent } from '../../shared/rx-chip/rx-chip';
 
 @Component({
   selector: 'app-admin-order-list',
-  imports: [RouterLink, OrderStatusChipComponent, OrderEmailStateComponent],
+  imports: [RouterLink, OrderStatusChipComponent, OrderEmailStateComponent, RxChipComponent],
   templateUrl: './admin-order-list.html',
   styleUrl: './admin-order-list.scss',
 })

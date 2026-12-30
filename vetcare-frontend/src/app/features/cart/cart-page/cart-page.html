@@ -30,6 +30,10 @@
           <p class="notice" role="status">Trenutne cijene trenutno nije moguće provjeriti. Provjerit ćemo ih pri slanju narudžbe.</p>
         }
 
+        @if (hasPrescription()) {
+          <p app-rx-cart-notice class="notice"></p>
+        }
+
         <ul class="lines">
           @for (line of lines(); track line.item.productId) {
             <li app-cart-line [line]="line" (quantityChange)="setQuantity(line, $event)" (removed)="remove(line)"></li>
