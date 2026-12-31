@@ -1,0 +1,37 @@
+@mixin action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+@mixin pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+@mixin primary {
+  background: var(--forest-700);
+  color: var(--cream-50);
+
+  &:hover {
+    background-color: var(--forest-800);
+  }
+}
+
+@mixin secondary {
+  border: 1.5px solid var(--forest-700);
+  color: var(--forest-700);
+
+  &:hover {
+    background-color: var(--forest-700);
+    color: var(--cream-50);
+  }
+}

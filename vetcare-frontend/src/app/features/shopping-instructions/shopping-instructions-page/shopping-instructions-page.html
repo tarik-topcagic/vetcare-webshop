@@ -1,0 +1,123 @@
+<div class="page">
+  <header class="head">
+    <div class="title-row">
+      <span class="title-line" aria-hidden="true"></span>
+      <h1 id="shopping-instructions-title">Kupovina</h1>
+      <span class="title-line" aria-hidden="true"></span>
+    </div>
+    <p class="sub">Sve što trebate znati o naručivanju, dostavi i plaćanju na jednom mjestu</p>
+    <nav aria-labelledby="shopping-instructions-title">
+      <ul class="pills">
+        @for (section of sections; track section.id) {
+          <li><a class="pill" routerLink="/kupovina" [fragment]="section.id">{{ section.label }}</a></li>
+        }
+      </ul>
+    </nav>
+  </header>
+
+  <section id="kako-naruciti" class="block" aria-labelledby="kako-naruciti-title">
+    <h2 id="kako-naruciti-title" class="block-title" tabindex="-1">Kako naručiti</h2>
+    <app-shopping-steps />
+  </section>
+
+  <div class="block pair">
+    <section id="dostava" class="card info" aria-labelledby="dostava-title">
+      <div class="info-head">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M2.5 6.5h11.5v9.5H2.5z" />
+            <path d="M14 9.5h3.8l3.7 3.7V16H14" />
+            <circle cx="6.5" cy="17.5" r="1.9" />
+            <circle cx="17.2" cy="17.5" r="1.9" />
+          </svg>
+        </span>
+        <h2 id="dostava-title" tabindex="-1">Preuzimanje i dostava</h2>
+      </div>
+      <p>Narudžbe dostavljamo kurirskom službom na vašu adresu na području cijele Bosne i Hercegovine.</p>
+      <p><strong>Dostava traje 1 do 2 radna dana od narudžbe.</strong></p>
+      <p>Cijena dostave zavisi od težine paketa. Za narudžbe ispod 200 KM cijenu dostave plaćate kuriru prilikom preuzimanja paketa.</p>
+      <div class="box gold">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="3.5" y="8" width="17" height="4.5" rx="1" />
+          <path d="M5 12.5v8h14v-8M12 8v12.5" />
+          <path d="M12 8C10.5 4.5 7 4 7 6.2S9.5 8 12 8zM12 8c1.5-3.5 5-4 5-1.8S14.5 8 12 8z" />
+        </svg>
+        <div>
+          <p class="box-main">Za narudžbe od 200 KM i više dostava je besplatna.</p>
+          <p class="box-note">Pri obračunu se uzimaju akcijske cijene, ako ih proizvodi imaju.</p>
+        </div>
+      </div>
+      <h3>Lično preuzimanje</h3>
+      <p>
+        Narudžbu možete preuzeti i lično u <a class="link" routerLink="/kontakt" (click)="openContact($event)">apoteci u Cazinu</a>. Za dogovor
+        nas pozovite na <a class="link" [href]="phoneHref">{{ phoneDisplay }}</a>.
+      </p>
+    </section>
+
+    <section id="placanje" class="card info" aria-labelledby="placanje-title">
+      <div class="info-head">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <rect x="2.5" y="6.5" width="19" height="11" rx="2" />
+            <circle cx="12" cy="12" r="2.6" />
+            <path d="M6 9.5v5M18 9.5v5" />
+          </svg>
+        </span>
+        <h2 id="placanje-title" tabindex="-1">Način plaćanja</h2>
+      </div>
+      <p>Plaćanje se vrši gotovinom prilikom preuzimanja paketa.</p>
+      <div class="box mint">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l2.7 2.7L16 9.5" />
+        </svg>
+        <p class="box-main">Za narudžbu nije potreban korisnički račun.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="block">
+    <div class="rx">
+      <h3>Proizvodi na recept</h3>
+      <p>
+        Narudžbe s proizvodima na recept šaljemo nakon provjere recepta. Recept možete poslati kao sliku ili sken
+        odgovorom na potvrdu narudžbe, ili ga dostaviti u originalu.
+      </p>
+    </div>
+  </div>
+
+  <section id="faq" class="block" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="block-title" tabindex="-1">Česta pitanja</h2>
+    <div class="faq">
+      <div class="card q">
+        <h3>Trebam li korisnički račun?</h3>
+        <p>Ne. Narudžbu šaljete bez registracije.</p>
+      </div>
+      <div class="card q">
+        <h3>Mogu li naručiti telefonom?</h3>
+        <p>Da. Nazovite nas na <a class="link" [href]="phoneHref">{{ phoneDisplay }}</a>.</p>
+      </div>
+      <div class="card q">
+        <h3>Mogu li preuzeti narudžbu lično?</h3>
+        <p>
+          Da, u apoteci u Cazinu. Za dogovor nas pozovite na <a class="link" [href]="phoneHref">{{ phoneDisplay }}</a>.
+        </p>
+      </div>
+      <div class="card q">
+        <h3>Koliko traje dostava?</h3>
+        <p>Dostava traje 1 do 2 radna dana od narudžbe.</p>
+      </div>
+      <div class="card q">
+        <h3>Kada je dostava besplatna?</h3>
+        <p>Za narudžbe od 200 KM i više. Ispod tog iznosa dostavu plaćate kuriru prilikom preuzimanja paketa.</p>
+      </div>
+      <div class="card q">
+        <h3>Kako naručiti proizvod na recept?</h3>
+        <p>
+          Recept možete poslati kao sliku ili sken odgovorom na potvrdu narudžbe, ili ga dostaviti u originalu. Narudžbu
+          šaljemo nakon provjere recepta.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>

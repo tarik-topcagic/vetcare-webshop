@@ -5,6 +5,11 @@
   --page-inset: max(var(--page-gutter), calc((100vw - var(--page-max)) / 2));
 }
 
+@mixin viewport-min-height {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 @mixin block-gap {
   --block-gap: 44px;
 

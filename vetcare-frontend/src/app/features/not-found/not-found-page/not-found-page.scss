@@ -1,0 +1,69 @@
+@use '../../../shared/styles/body-text' as bt;
+@use '../../../shared/styles/buttons' as btn;
+@use '../../../shared/styles/page-layout' as pl;
+@use '../../../shared/styles/page-title' as pt;
+@use '../../../shared/styles/section-subtitle' as ss;
+@use '../../../shared/styles/text-link' as tl;
+
+:host {
+  display: block;
+  @include pl.page-layout-vars;
+  @include pl.block-gap;
+  @include pl.viewport-min-height;
+  background: var(--gold-tint-gradient);
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(560px + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: var(--block-gap) var(--page-gutter) calc(var(--block-gap) * 1.5);
+  text-align: center;
+}
+
+.code {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(88px, 24vw, 132px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--gold-600);
+}
+
+h1 {
+  @include pt.page-title;
+  margin-top: 12px;
+}
+
+.lead {
+  margin-top: 10px;
+  text-wrap: balance;
+  @include ss.section-subtitle;
+}
+
+.actions {
+  @include btn.action-row;
+  margin-top: 28px;
+}
+
+.help {
+  margin-top: 24px;
+  color: var(--ink-soft);
+  @include bt.body-text;
+}
+
+.phone-link {
+  @include tl.underline-link;
+  white-space: nowrap;
+
+  @include tl.text-link-color;
+}
+
+@media (max-width: 379px) {
+  .actions {
+    display: grid;
+    justify-content: center;
+  }
+}

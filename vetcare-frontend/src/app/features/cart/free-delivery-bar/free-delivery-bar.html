@@ -1,0 +1,16 @@
+@if (total() !== null) {
+  @if (reached()) {
+    <p class="text done">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12.5l2.7 2.7L16 9.5" />
+      </svg>
+      <span>Dostava za ovu narudžbu je besplatna.</span>
+    </p>
+  } @else {
+    <p class="text">Još <strong>{{ remaining() }}</strong> do besplatne dostave</p>
+  }
+  <span class="track" aria-hidden="true">
+    <span class="fill" [class.done]="reached()" [style.width.%]="percent()"></span>
+  </span>
+}

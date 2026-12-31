@@ -1,0 +1,8 @@
+<p>
+  <a routerLink="/kupovina" fragment="placanje">Plaćanje gotovinom pri preuzimanju</a>.
+  <a routerLink="/kupovina" fragment="dostava">Dostava 1 do 2 radna dana</a>. Besplatna dostava za narudžbe od 200 KM i
+  više.
+</p>
+@if (!compact()) {
+  <p>Za narudžbe ispod 200 KM cijenu dostave plaćate kuriru prilikom preuzimanja paketa. Cijena dostave nije uključena u ukupan iznos.</p>
+}

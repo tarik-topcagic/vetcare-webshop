@@ -1,0 +1,116 @@
+@use '../../../shared/styles/body-text' as bt;
+@use '../../../shared/styles/page-layout' as pl;
+
+:host {
+  display: block;
+}
+
+.steps {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+}
+
+.step {
+  @include pl.surface-card;
+  padding: 20px;
+
+  p {
+    min-height: 5.1em;
+  }
+}
+
+.num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--forest-700);
+  color: var(--cream-50);
+  font-weight: 700;
+}
+
+h3 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--forest-800);
+}
+
+p {
+  color: var(--ink-soft);
+  @include bt.body-text;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 22px 20px;
+  border-radius: var(--radius-control);
+  background: var(--forest-800);
+  text-align: center;
+
+  p {
+    color: var(--cream-50);
+    font-weight: 500;
+  }
+}
+
+.phone-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--gold-500);
+  color: var(--forest-950);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--gold-300);
+  }
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 640px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 860px) {
+  .step {
+    padding: 24px;
+  }
+
+  .band {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 22px 28px;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

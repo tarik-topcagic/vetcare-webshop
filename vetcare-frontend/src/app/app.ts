@@ -27,7 +27,9 @@ export class App {
       )
       .subscribe((event) => {
         const privatePage = NOINDEX_PATH.test(event.urlAfterRedirects);
-        if (event.urlAfterRedirects.startsWith('/admin') || privatePage) {
+        let route = this.router.routerState.snapshot.root;
+        while (route.firstChild) route = route.firstChild;
+        if (event.urlAfterRedirects.startsWith('/admin') || privatePage || route.data['noindex'] === true) {
           this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
         } else {
           this.meta.removeTag("name='robots'");

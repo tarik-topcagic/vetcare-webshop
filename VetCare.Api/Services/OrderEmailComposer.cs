@@ -70,6 +70,7 @@ public static class OrderEmailComposer
                     new EmailSpan(order.OrderNumber, EmailSpanKind.Strong),
                     new EmailSpan(".")),
                 Items(order, "Naručeni proizvodi", headingColon: true, numbered: false, markSale: false),
+                new EmailParagraph(new EmailSpan("Plaćanje gotovinom prilikom preuzimanja paketa.")),
                 new EmailParagraph(new EmailSpan("Po potrebi ćemo Vas kontaktirati u vezi s ovom narudžbom.")),
                 .. prescription ? new EmailBlock[] { new EmailCallout(CustomerPrescriptionNotice) } : [],
                 new EmailParagraph(

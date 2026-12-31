@@ -53,26 +53,11 @@ app-location-section {
 }
 
 .title-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-}
-
-h1 {
-  @include pt.page-title;
-  flex: none;
+  @include pt.title-row;
 }
 
 .title-line {
-  flex: 1 1 0;
-  max-width: 120px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-500));
-
-  &:last-child {
-    background: linear-gradient(90deg, var(--gold-500), transparent);
-  }
+  @include pt.title-line;
 }
 
 .contact-sub {
@@ -147,12 +132,6 @@ app-contact-form {
   .tagline {
     order: 0;
     padding: 0 8px 4px;
-  }
-}
-
-@media (max-width: 379px) {
-  .title-line {
-    display: none;
   }
 }
 

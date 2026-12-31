@@ -52,6 +52,7 @@
       </div>
 
       <div class="drawer-foot">
+        <app-free-delivery-bar [total]="barTotal()" />
         <div class="total-row">
           <span>Ukupno</span>
           @if (loading()) {
@@ -60,6 +61,7 @@
             <span class="total-amount">{{ formatPrice(total()) }}</span>
           }
         </div>
+        <app-delivery-note [compact]="true" />
 
         @if (blockedCount() > 0 && !loading()) {
           <p class="notice error">Uklonite proizvode koje nije moguće naručiti da biste nastavili.</p>

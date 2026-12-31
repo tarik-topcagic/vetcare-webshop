@@ -1,3 +1,4 @@
+@use '../../../shared/styles/buttons' as btn;
 @use '../../../shared/styles/page-layout' as pl;
 @use '../../../shared/styles/text-link' as tl;
 
@@ -57,50 +58,26 @@
 }
 
 .phone-link {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  @include tl.underline-link;
   white-space: nowrap;
 
   @include tl.text-link-color;
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  @include btn.action-row;
   margin-top: 8px;
 }
 
 .btn-primary,
 .btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 54px;
-  padding: 0 26px;
-  border-radius: 999px;
-  font-size: 16px;
-  font-weight: 600;
-  transition: background-color 0.15s, color 0.15s;
+  @include btn.pill;
 }
 
 .btn-primary {
-  background: var(--forest-700);
-  color: var(--cream-50);
-
-  &:hover {
-    background-color: var(--forest-800);
-  }
+  @include btn.primary;
 }
 
 .btn-secondary {
-  border: 1.5px solid var(--forest-700);
-  color: var(--forest-700);
-
-  &:hover {
-    background-color: var(--forest-700);
-    color: var(--cream-50);
-  }
+  @include btn.secondary;
 }

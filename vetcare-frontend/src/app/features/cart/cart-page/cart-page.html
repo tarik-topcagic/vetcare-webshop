@@ -47,10 +47,12 @@
           <span>Broj proizvoda</span>
           <span>{{ orderableCount() }}</span>
         </div>
+        <app-free-delivery-bar class="delivery-bar" [total]="barTotal()" />
         <div class="summary-row summary-total">
           <span>Ukupno:</span>
           <span class="total-amount">{{ formatPrice(total()) }}</span>
         </div>
+        <app-delivery-note />
 
         @if (blockedCount() > 0) {
           <p class="notice error">Uklonite proizvode koje nije moguće naručiti da biste nastavili.</p>

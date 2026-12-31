@@ -3,15 +3,17 @@
   color: var(--forest-800);
 }
 
-@mixin title-row {
+@mixin title-row($text: 'h1') {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 16px;
 
-  h1 {
+  #{$text} {
     @include page-title;
     flex: none;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
   }
 
   @media (max-width: 379px) {

@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  min-height: 30px;
+  margin-bottom: 8px;
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+
+  strong {
+    color: var(--forest-800);
+  }
+
+  &.done {
+    font-weight: 600;
+    color: var(--forest-700);
+  }
+}
+
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--forest-700) 12%, var(--cream-50));
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold-500);
+  transition: width 0.3s ease-out;
+
+  &.done {
+    background: var(--forest-700);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

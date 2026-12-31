@@ -1,4 +1,6 @@
 @use '../../../shared/styles/page-layout' as pl;
+@use '../../../shared/styles/section-subtitle' as ss;
+@use '../../../shared/styles/page-title' as pt;
 
 :host {
   display: block;
@@ -28,16 +30,13 @@ app-location-section {
   padding: 36px var(--page-gutter);
 }
 
-.eyebrow-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: var(--mint-150);
-  color: var(--forest-700);
-  font-size: 13px;
-  font-weight: 600;
+.hero-label {
+  @include pt.title-row('.hero-label-text');
   margin-bottom: 16px;
+}
+
+.title-line {
+  @include pt.title-line;
 }
 
 .hero-text h1 {
@@ -50,10 +49,9 @@ app-location-section {
 
 .hero-sub {
   margin-top: 12px;
-  font-size: 15.5px;
-  color: var(--ink-soft);
-  line-height: 1.6;
   max-width: 420px;
+  text-wrap: balance;
+  @include ss.section-subtitle;
 }
 
 .hero-rule {

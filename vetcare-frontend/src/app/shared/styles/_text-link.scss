@@ -7,6 +7,12 @@
   }
 }
 
+@mixin underline-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @mixin text-link {
   @include text-link-color;
   text-decoration: none;

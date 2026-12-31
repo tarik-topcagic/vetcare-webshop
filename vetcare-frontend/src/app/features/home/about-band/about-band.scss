@@ -1,3 +1,4 @@
+@use '../../../shared/styles/body-text' as bt;
 @use '../../../shared/styles/section-title' as st;
 
 :host {
@@ -36,8 +37,7 @@
 
   p {
     color: var(--ink-soft);
-    line-height: 1.7;
-    font-size: 14.5px;
+    @include bt.body-text;
   }
 }
 

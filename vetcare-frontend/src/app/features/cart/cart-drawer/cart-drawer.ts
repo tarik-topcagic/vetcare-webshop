@@ -17,6 +17,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CartDrawerService } from '../../../core/services/cart-drawer.service';
+import { DeliveryNoteComponent } from '../../../shared/components/delivery-note/delivery-note';
 import { RxCartNoticeComponent } from '../../../shared/components/rx-badge/rx-cart-notice';
 import { trapTabKey } from '../../../shared/utils/focus-trap';
 import { formatPrice } from '../../../shared/utils/format-price';
@@ -26,12 +27,13 @@ import { CartLineComponent, CartLineView } from '../cart-line/cart-line';
 import { CartEmptyComponent } from './cart-empty/cart-empty';
 import { CartSkeletonComponent } from './cart-skeleton/cart-skeleton';
 import { CartReview } from '../cart-review';
+import { FreeDeliveryBarComponent } from '../free-delivery-bar/free-delivery-bar';
 
 const MAX_SKELETON_ROWS = 4;
 
 @Component({
   selector: 'app-cart-drawer',
-  imports: [RouterLink, CartLineComponent, CartEmptyComponent, CartSkeletonComponent, RxCartNoticeComponent],
+  imports: [RouterLink, CartLineComponent, CartEmptyComponent, CartSkeletonComponent, RxCartNoticeComponent, FreeDeliveryBarComponent, DeliveryNoteComponent],
   providers: [CartReview],
   templateUrl: './cart-drawer.html',
   styleUrl: './cart-drawer.scss',
@@ -59,6 +61,7 @@ export class CartDrawerComponent implements OnChanges, OnDestroy {
   protected readonly blockedCount = this.review.blockedCount;
   protected readonly canContinue = this.review.canContinue;
   protected readonly hasPrescription = this.review.hasPrescription;
+  protected readonly barTotal = computed(() => (this.loading() || this.checkFailed() ? null : this.total()));
 
   protected readonly countLabel = computed(() => {
     const n = this.lines().length;

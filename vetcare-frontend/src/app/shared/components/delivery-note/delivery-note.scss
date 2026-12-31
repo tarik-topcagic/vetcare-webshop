@@ -1,0 +1,30 @@
+@use '../../styles/text-link' as tl;
+
+:host {
+  display: block;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold-500) 28%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gold-500) 6%, var(--cream-50));
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+:host(.compact) {
+  margin-top: 8px;
+  padding: 8px 12px;
+}
+
+p + p {
+  margin-top: 6px;
+}
+
+a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  @include tl.text-link-color;
+}
